@@ -60,7 +60,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .stats{color:var(--soft);font-size:15px;text-align:center}
 .stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 
-.panel{width:100%;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:14px}
+.panel{width:100%;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(0,0,0,.25);border:1px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:14px}
 .presets{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-2px}
 .presets::-webkit-scrollbar{display:none}
 .presets button{flex:none;height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
@@ -77,15 +77,28 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .reset{width:56px;height:56px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .reset svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid var(--hold);outline-offset:2px}
-footer{text-align:center;color:var(--soft);font-size:13px;margin-top:12px}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:12px;position:relative}
+.sea{position:fixed;left:0;right:0;bottom:0;height:38vh;pointer-events:none;z-index:-1;opacity:.55}
+.sea svg{position:absolute;bottom:0;width:200%;height:100%;animation:drift 26s linear infinite}
+.sea svg+svg{animation-duration:40s;opacity:.6;animation-direction:reverse}
+@keyframes drift{to{transform:translateX(-50%)}}
+.glow{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(40% 30% at 50% 32%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);transition:background 1.2s}
+.idle .glow{opacity:.4}
+#hint{display:block;font-size:clamp(13px,3.4vw,15px);opacity:.75;margin-top:4px;font-weight:400}
+h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft);letter-spacing:0;margin-top:4px}
 .running .panel .fields input,.running .presets button{opacity:.5;pointer-events:none}
 @media(max-height:700px){.stage{width:min(76vw,44dvh)}.panel{padding:12px;gap:10px}}
-@media(prefers-reduced-motion:reduce){.ripple{display:none}}
+@media(prefers-reduced-motion:reduce){.ripple{display:none}.sea svg{animation:none}}
 </style>
 </head>
 <body class="idle">
+<div class="glow"></div>
+<div class="sea" aria-hidden="true">
+  <svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path fill="#0e4a5a" d="M0 120C120 90 240 90 360 120S600 150 720 120 960 90 1080 120 1320 150 1440 120V200H0z"/><path fill="#0e4a5a" transform="translate(1440 0)" d="M0 120C120 90 240 90 360 120S600 150 720 120 960 90 1080 120 1320 150 1440 120V200H0z"/></svg>
+  <svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path fill="#13606e" d="M0 150C160 125 320 125 480 150S800 175 960 150 1280 125 1440 150V200H0z"/><path fill="#13606e" transform="translate(1440 0)" d="M0 150C160 125 320 125 480 150S800 175 960 150 1280 125 1440 150V200H0z"/></svg>
+</div>
 <header>
-  <h1>Breathing timer</h1>
+  <h1>Breathing timer<small>Shaant saans, ek circle ke saath</small></h1>
   <div class="icons">
     <button class="ib" id="snd" aria-pressed="true" aria-label="Sound" title="Sound">
       <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
@@ -105,7 +118,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;margin-top:12px}
       <circle id="dot" cx="98" cy="50" r="2.4"/>
     </svg>
     <div class="orb" id="orb"></div>
-    <div class="read" aria-live="polite"><span id="phase">Ready</span><span id="count">10</span></div>
+    <div class="read" aria-live="polite"><span id="phase">Ready</span><span id="count">10</span><span id="hint">Start dabao</span></div>
   </div>
 
   <div class="steps" id="steps"></div>
@@ -133,6 +146,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;margin-top:12px}
 {
   const $ = id => document.getElementById(id);
   const NAMES = ['Inhale','Hold','Exhale','Rest'];
+  const HINTS = ['Naak se saans andar lo','Saans roko','Dheere se saans bahar chhodo','Aaraam karo'];
   const COLORS = ['var(--in)','var(--hold)','var(--out)','var(--rest)'];
   const PRESETS = [
     {n:'10 · 10 · 10', v:[10,10,10,0]},
@@ -206,7 +220,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;margin-top:12px}
     if (key !== lastKey){
       lastKey = key;
       document.documentElement.style.setProperty('--c', COLORS[p.i]);
-      $('phase').textContent = NAMES[p.i];
+      $('phase').textContent = NAMES[p.i]; $('hint').textContent = HINTS[p.i];
       [...$('steps').children].forEach(el => el.classList.toggle('on', +el.dataset.i === p.i));
       $('cyc').textContent = cyc;
       beep(p.i);
@@ -235,7 +249,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;margin-top:12px}
     $('prog').setAttribute('stroke-dashoffset', 100);
     $('dot').setAttribute('cx', 98); $('dot').setAttribute('cy', 50);
     $('r1').style.opacity = $('r2').style.opacity = 0;
-    $('phase').textContent = 'Ready';
+    $('phase').textContent = 'Ready'; $('hint').textContent = 'Start dabao';
     $('count').textContent = plan[0]?.d ?? '';
     [...$('steps').children].forEach(el => el.classList.remove('on'));
   }
