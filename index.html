@@ -16,7 +16,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Noto+Serif+Devanagari:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Noto+Serif+Devanagari:wght@600&family=Cinzel:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#082430;--bg2:#03121a;--ink:#eaf8f6;--soft:#8fb6b9;--line:rgba(255,255,255,.12);--c:#6fe3d3}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -141,18 +141,18 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .done{height:52px;border-radius:16px;border:0;background:var(--ink);color:#06202a;font-size:17px;font-weight:600}
 
 /* chakra (light parchment theme) */
-body.chakra{--ink:#4a3b2a;--soft:#8c785f;--line:rgba(90,65,30,.2);background:radial-gradient(120% 80% at 50% 30%,#fcf7ec 0%,#f4ead6 60%,#eadcc0 100%)}
+body.chakra{--ink:#4a3b2a;--soft:#8c785f;--line:rgba(90,65,30,.2);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 80% at 50% 30%,#fbf6ea 0%,#f3e8d2 65%,#e8d9bb 100%)}
 body.chakra .glow{background:radial-gradient(35% 22% at 0 8%,rgba(170,140,220,.35),transparent 70%),radial-gradient(35% 22% at 100% 96%,rgba(240,150,110,.35),transparent 70%),radial-gradient(45% 32% at 50% 36%,color-mix(in srgb,var(--c) 16%,transparent),transparent 70%)}
-body.chakra .stage{aspect-ratio:2/3;width:auto;height:min(50dvh,520px);max-width:84vw}
+body.chakra .stage{aspect-ratio:3/5;width:auto;height:min(50dvh,540px);max-width:84vw}
 body.chakra .views button[aria-pressed=true],body.chakra .big,body.chakra .done,body.chakra .presets button.on,body.chakra .inst{color:#fff}
 body.chakra .bar i{background:rgba(90,65,30,.12)}
 body.chakra .card,body.chakra .toast{background:#f7efdd}
 body.chakra .fields input{background:rgba(255,255,255,.65)}
 body.chakra .sw span{background:rgba(90,65,30,.2)}
 body.chakra .scrim{background:rgba(60,45,25,.35)}
-#v-chakra svg{width:100%;height:100%;overflow:visible}
+#v-chakra svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .bija{font-family:"Noto Serif Devanagari","Kohinoor Devanagari","Devanagari Sangam MN",serif;font-weight:600}
-.cl{font:500 11px Outfit,sans-serif;transition:fill .4s}
+.cl{font:500 9.5px Cinzel,Georgia,serif;letter-spacing:.06em;transition:fill .4s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @keyframes pop{from{opacity:0;transform:scale(.7)}}
 @keyframes ping{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
@@ -194,7 +194,7 @@ body.chakra .scrim{background:rgba(60,45,25,.35)}
       <svg viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M0 8Q25 16 50 8T100 8 150 8 200 8V16H0z"/></svg>
     </div></div></div>
     <div class="layer" id="v-bounce"><div class="rail" id="rail"><div class="fill" id="bfill"></div><div class="shadow" id="bsh"></div><div class="ball" id="ball"></div></div></div>
-    <div class="layer" id="v-chakra"><svg viewBox="0 0 200 300" id="csvg"></svg></div>
+    <div class="layer" id="v-chakra"><svg viewBox="0 -30 200 364" id="csvg"></svg></div>
     <div class="layer" id="v-graph"><svg class="g" viewBox="0 0 100 100"><g id="gsegs"></g><g id="gl"></g><line id="gline" x1="6" y1="30" x2="6" y2="86"/><circle id="gdot" r="2.6" cx="6" cy="80"/></svg></div>
   </div>
 
@@ -261,14 +261,14 @@ body.chakra .scrim{background:rgba(60,45,25,.35)}
   const ANIMS = ['orb','lotus','water','bounce','graph','chakra'];
   // chakras from root to third eye: name, bija mantra, colour, petals, inner shape
   const CH = [
-    {n:'Muladhara',    b:'लं', c:'#d93c32', p:4,  s:'sq'},
-    {n:'Svadhisthana', b:'वं', c:'#ec7f22', p:6,  s:'moon'},
-    {n:'Manipura',     b:'रं', c:'#d9a10f', p:10, s:'tri'},
-    {n:'Anahata',      b:'यं', c:'#34995a', p:12, s:'hex'},
-    {n:'Vishuddha',    b:'हं', c:'#2f97c9', p:16, s:'tri'},
-    {n:'Ajna',         b:'ॐ',  c:'#4a4db3', p:2,  s:'tri'}
+    {n:'Muladhara',    b:'लं', c:'#d33a34', d:'#9e2420', t:'#f6d3cc', p:4,  s:'sq'},
+    {n:'Svadhisthana', b:'वं', c:'#ea8125', d:'#b5560c', t:'#fbe0c4', p:6,  s:'moon'},
+    {n:'Manipura',     b:'रं', c:'#e2b21f', d:'#9a7208', t:'#fbefb6', p:10, s:'tri'},
+    {n:'Anahata',      b:'यं', c:'#3a9a48', d:'#1f6b2c', t:'#d4efd2', p:12, s:'hex'},
+    {n:'Vishuddha',    b:'हं', c:'#2b9ed6', d:'#14648f', t:'#cdeefb', p:16, s:'tri'},
+    {n:'Ajna',         b:'ॐ',  c:'#4b4fb3', d:'#2a2c7a', t:'#d9dbf6', p:2,  s:'tri'}
   ];
-  const CX = 72, CY0 = 266, CSTEP = 47, cyOf = l => CY0 - l * CSTEP;
+  const CX = 70, CY0 = 262, CSTEP = 45, cyOf = l => CY0 - l * CSTEP;
   let chActive = -1, phaseHex = '#6fe3d3';
   const MIN = .38, LO = 80, HI = 36, X0 = 6, X1 = 94;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -343,51 +343,71 @@ body.chakra .scrim{background:rgba(60,45,25,.35)}
     $('bsh').style.transform = `scale(${sh.toFixed(3)})`; $('bsh').style.opacity = sh.toFixed(3);
   }
   function buildChakras(){
-    const top = cyOf(CH.length - 1);
-    const nadi = side => { let d = `M${CX} ${CY0 + 26}`; for (let i = 0; i < CH.length; i++){ const y = cyOf(i) + 2, ym = y + CSTEP / 2; d += `Q${CX + side * (i % 2 ? -26 : 26)} ${ym} ${CX} ${y}`; } return d; };
-    const petals = c => {
-      if (c.p === 2) return [90, 270].map(r => `<ellipse cx="0" cy="-15" rx="7" ry="12" transform="rotate(${r})" fill="${c.c}" fill-opacity=".22" stroke="${c.c}" stroke-width=".9"/>`).join('');
-      const rx = c.p <= 6 ? 7.5 : c.p <= 12 ? 5.2 : 4, cy = c.p <= 6 ? -12.5 : -13.5;
-      return [...Array(c.p)].map((_, k) => `<ellipse cx="0" cy="${cy}" rx="${rx}" ry="7.5" transform="rotate(${k * 360 / c.p})" fill="${c.c}" fill-opacity=".2" stroke="${c.c}" stroke-width=".7"/>`).join('');
+    const top = cyOf(CH.length - 1), L = CH.length - 1, GOLD = '#b08a3e';
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    // pointed lotus petal from the centre outward
+    const petal = (r0, r1, w) => `M0 ${-r0}C${w} ${-r0 - (r1 - r0) * .3} ${w * .7} ${-r1 + 2} 0 ${-r1}C${-w * .7} ${-r1 + 2} ${-w} ${-r0 - (r1 - r0) * .3} 0 ${-r0}Z`;
+    const ring = (n, r0, r1, w, fill, fo, stroke, sw, rot = 0) => [...Array(n)].map((_, k) => `<path d="${petal(r0, r1, w)}" transform="rotate(${rot + k * 360 / n})" fill="${fill}" fill-opacity="${fo}" stroke="${stroke}" stroke-width="${sw}"/>`).join('');
+    const wash = c => [...Array(11)].map(() => { const a = rnd() * 6.283, d = rnd() * 9; return `<circle cx="${(Math.cos(a) * d * 1.5).toFixed(1)}" cy="${(Math.sin(a) * d).toFixed(1)}" r="${(12 + rnd() * 14).toFixed(1)}" fill="${c.c}" opacity="${(.07 + rnd() * .1).toFixed(2)}"/>`; }).join('')
+      + [...Array(10)].map(() => { const a = rnd() * 6.283, d = 26 + rnd() * 16; return `<circle cx="${(Math.cos(a) * d * 1.3).toFixed(1)}" cy="${(Math.sin(a) * d * .8).toFixed(1)}" r="${(.4 + rnd() * 1.2).toFixed(1)}" fill="${c.c}" opacity="${(.35 + rnd() * .4).toFixed(2)}"/>`; }).join('');
+    const mandala = c => {
+      if (c.p === 2) return `
+        <path d="M-9 0C-14 -13 -34 -13 -36 0C-34 13 -14 13 -9 0Z" fill="${c.c}" fill-opacity=".28" stroke="${c.d}" stroke-width=".8"/>
+        <path d="M9 0C14 -13 34 -13 36 0C34 13 14 13 9 0Z" fill="${c.c}" fill-opacity=".28" stroke="${c.d}" stroke-width=".8"/>
+        <path d="M-12 0C-16 -7 -28 -7 -30 0C-28 7 -16 7 -12 0Z" fill="${c.c}" fill-opacity=".35"/>
+        <path d="M12 0C16 -7 28 -7 30 0C28 7 16 7 12 0Z" fill="${c.c}" fill-opacity=".35"/>
+        <circle r="15" fill="${c.c}" fill-opacity=".35" stroke="${c.d}" stroke-width=".8"/>`;
+      const n = c.p, w = n <= 6 ? 8 : n <= 12 ? 5.4 : 4.2;
+      return ring(n, 9, 23, w, c.c, .22, c.d, .7)
+        + ring(n, 9, 17.5, w * .62, c.c, .45, 'none', 0, 180 / n)
+        + `<circle r="14.6" fill="none" stroke="${c.d}" stroke-width=".5" stroke-dasharray=".6 1.4"/>`;
     };
     const shape = c => ({
-      sq: `<rect x="-7" y="-7" width="14" height="14" fill="none" stroke="${c.c}" stroke-width=".7"/>`,
-      moon: `<path d="M-7 1A7 7 0 0 0 7 1A8.5 5.5 0 0 1 -7 1Z" fill="${c.c}" fill-opacity=".25"/>`,
-      tri: `<path d="M-8 -4.6H8L0 9Z" fill="none" stroke="${c.c}" stroke-width=".7"/>`,
-      hex: `<path d="M-8 -4.6H8L0 9ZM-8 4.6H8L0 -9Z" fill="none" stroke="${c.c}" stroke-width=".7"/>`
+      sq: `<rect x="-7.6" y="-7.6" width="15.2" height="15.2" fill="none" stroke="${c.d}" stroke-width=".7"/>`,
+      moon: `<path d="M-8 1.5A8 8 0 0 0 8 1.5A9.5 6 0 0 1 -8 1.5Z" fill="${c.c}" fill-opacity=".45"/>`,
+      tri: `<path d="M-9 -5.2H9L0 10.3Z" fill="none" stroke="${c.d}" stroke-width=".8"/>`,
+      hex: `<path d="M-9 -5.2H9L0 10.3ZM-9 5.2H9L0 -10.3Z" fill="none" stroke="${c.d}" stroke-width=".7"/>`
     })[c.s];
+    const seedOfLife = (x, y) => `<g transform="translate(${x} ${y})" fill="none" stroke="${GOLD}" stroke-width=".45" opacity=".75"><circle r="12"/>${[0,60,120,180,240,300].map(a => `<circle r="6" cx="${(6 * Math.cos(a * Math.PI / 180)).toFixed(2)}" cy="${(6 * Math.sin(a * Math.PI / 180)).toFixed(2)}"/>`).join('')}<circle r="6"/></g>`;
+    const glyph = (x, y) => `<g transform="translate(${x} ${y})" fill="none" stroke="#8d8a86" stroke-width=".5"><circle r="5.5" fill="#f6eedb"/><path d="M-4.2 2.6H4.2L0 -4.6Z"/><circle r="1.2" fill="#8d8a86"/></g>`;
+    const dots = (y, dir) => [1,2,3].map(k => `<circle cx="${CX}" cy="${y + dir * k * 4}" r="${1.1 - k * .2}" fill="${GOLD}"/>`).join('');
+    // side channel (nadi) weaving from Ajna down to the root, ending in an arrow
+    let nadi = `M${CX} ${top + 4}`;
+    for (let i = L; i > 0; i--){ const y0 = cyOf(i), y1 = cyOf(i - 1); nadi += `C${CX + (i % 2 ? 30 : -30)} ${y0 + 10} ${CX + (i % 2 ? 30 : -30)} ${y1 - 10} ${CX} ${y1}`; }
+    const nadi2 = nadi.replace(/C(\d+\.?\d*)/g, (m, x) => 'C' + (2 * CX - +x));
     $('csvg').innerHTML = `<defs>
-        ${CH.map((c, i) => `<radialGradient id="cw${i}"><stop offset="0" stop-color="${c.c}" stop-opacity=".55"/><stop offset=".6" stop-color="${c.c}" stop-opacity=".22"/><stop offset="1" stop-color="${c.c}" stop-opacity="0"/></radialGradient>`).join('')}
-        <linearGradient id="cen" gradientUnits="userSpaceOnUse" x1="0" y1="${CY0}" x2="0" y2="${top}">${CH.map((c, i) => `<stop offset="${i / (CH.length - 1)}" stop-color="${c.c}"/>`).join('')}</linearGradient>
+        <linearGradient id="cen" gradientUnits="userSpaceOnUse" x1="0" y1="${CY0}" x2="0" y2="${top}">${CH.map((c, i) => `<stop offset="${i / L}" stop-color="${c.c}"/>`).join('')}</linearGradient>
       </defs>
-      <path d="${nadi(1)}" fill="none" stroke="var(--soft)" stroke-width=".6" opacity=".45"/>
-      <path d="${nadi(-1)}" fill="none" stroke="var(--soft)" stroke-width=".6" opacity=".45"/>
-      <line x1="${CX}" y1="${CY0 + 26}" x2="${CX}" y2="${top - 26}" stroke="var(--line)" stroke-width="1.4"/>
+      ${CH.map((c, i) => `<g id="cwash${i}" transform="translate(${CX} ${cyOf(i)})" opacity=".55">${wash(c)}</g>`).join('')}
+      <path d="${nadi}" fill="none" stroke="#9a948c" stroke-width=".9" opacity=".7"/>
+      <path d="${nadi2}" fill="none" stroke="#9a948c" stroke-width=".5" opacity=".45"/>
+      <line x1="${CX}" y1="${CY0 + 30}" x2="${CX}" y2="${top - 30}" stroke="${GOLD}" stroke-width=".8" opacity=".7"/>
       <line id="cfl" x1="${CX}" y1="${CY0}" x2="${CX}" y2="${CY0}" stroke="url(#cen)" stroke-width="3" stroke-linecap="round"/>
-      <circle id="cdg" r="9" fill="#fff" opacity=".45" cx="${CX}" cy="${CY0}"/>
-      <circle id="cdot" r="4" fill="#fff" stroke="#d93c32" stroke-width="1.2" cx="${CX}" cy="${CY0}"/>
-      <g id="crays" transform="translate(${CX} ${top})" opacity="0">${[...Array(12)].map((_, k) => `<line x1="0" y1="-27" x2="0" y2="-35" stroke="${CH[CH.length - 1].c}" stroke-width="1.2" stroke-linecap="round" transform="rotate(${k * 30})"/>`).join('')}</g>
+      <circle id="cdg" r="9" fill="#fff" opacity=".5" cx="${CX}" cy="${CY0}"/>
+      <circle id="cdot" r="4" fill="#fff" stroke="#d33a34" stroke-width="1.2" cx="${CX}" cy="${CY0}"/>
+      ${seedOfLife(CX, CY0 + 34)}${seedOfLife(CX, top - 36)}${dots(CY0 + 46, 1)}${dots(top - 48, -1)}
+      ${glyph(CX - 31, cyOf(3.45))}${glyph(CX + 31, cyOf(1.5))}${glyph(CX - 31, cyOf(2.55))}
+      <path d="M${CX + 6} ${CY0 - 10}l-3.5 -6M${CX + 6} ${CY0 - 10}l3 -6.2" stroke="#9a948c" stroke-width=".8" fill="none" opacity=".8"/>
+      <g id="crays" transform="translate(${CX} ${top})" opacity="0">${[...Array(12)].map((_, k) => `<path d="M0 -40v-7M-1.6 -45.4 0 -48.5 1.6 -45.4" stroke="${CH[L].d}" stroke-width=".8" fill="none" stroke-linecap="round" transform="rotate(${k * 30})"/>`).join('')}</g>
       ${CH.map((c, i) => `<g transform="translate(${CX} ${cyOf(i)})">
-        <circle id="cwash${i}" r="31" fill="url(#cw${i})" opacity=".3"/>
-        <circle id="chalo${i}" r="24" fill="${c.c}" opacity="0"/>
-        <g id="cin${i}">${petals(c)}<circle r="10.5" fill="#fffaf0" stroke="${c.c}" stroke-width="1.1"/>${shape(c)}<text class="bija" y="3.6" font-size="10" text-anchor="middle" fill="${c.c}">${c.b}</text></g>
-        <text class="cl" id="cl${i}" x="40" y="4" fill="var(--soft)">${c.n}</text>
-      </g>`).join('')}
-      `;
+        <circle id="chalo${i}" r="26" fill="${c.c}" opacity="0"/>
+        <g id="cin${i}">${mandala(c)}<circle r="10.8" fill="${c.t}" stroke="${c.d}" stroke-width="1"/>${shape(c)}<text class="bija" y="3.8" font-size="10.5" text-anchor="middle" fill="${c.d}">${c.b}</text></g>
+        <text class="cl" id="cl${i}" x="${c.p === 2 ? 49 : 34}" y="3.5" fill="${GOLD}">${c.n.toUpperCase()}</text>
+      </g>`).join('')}`;
   }
   function chakraAt(o, pi){
     const L = CH.length - 1, lv = o * L, y = cyOf(lv);
     for (let i = 0; i <= L; i++){
       const lit = Math.min(1, Math.max(0, lv - i + 1)), act = Math.max(0, 1 - Math.abs(lv - i));
-      $('cwash' + i).setAttribute('opacity', (.22 + .55 * lit).toFixed(3));
-      $('chalo' + i).setAttribute('opacity', (.28 * act).toFixed(3));
-      $('cin' + i).setAttribute('transform', `scale(${(1 + .2 * act).toFixed(3)})`);
+      $('cwash' + i).setAttribute('opacity', (.45 + .55 * lit).toFixed(3));
+      $('chalo' + i).setAttribute('opacity', (.18 * act).toFixed(3));
+      $('cin' + i).setAttribute('transform', `scale(${(1 + .12 * act).toFixed(3)})`);
     }
     const a = Math.min(L, Math.max(0, Math.round(lv)));
     if (a !== chActive){
-      if (chActive >= 0){ $('cl' + chActive).setAttribute('fill', 'var(--soft)'); $('cl' + chActive).style.fontWeight = ''; }
+      if (chActive >= 0){ $('cl' + chActive).setAttribute('fill', '#b08a3e'); $('cl' + chActive).style.fontWeight = ''; }
       chActive = a; setColor(CH[a].c);
-      $('cl' + a).setAttribute('fill', CH[a].c); $('cl' + a).style.fontWeight = '700';
+      $('cl' + a).setAttribute('fill', CH[a].d); $('cl' + a).style.fontWeight = '700';
       $('cdot').setAttribute('stroke', CH[a].c);
     }
     $('cfl').setAttribute('y2', y.toFixed(1));
