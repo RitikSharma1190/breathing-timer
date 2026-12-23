@@ -182,8 +182,8 @@ body.chakra .sw[aria-checked=true] span{background:#b08a3e}
 .rs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .card .inst{height:48px;justify-content:center;border-radius:14px;font-size:16px}
 body.chakra .glow{background:radial-gradient(38% 26% at 0 6%,rgba(160,110,255,.4),transparent 70%),radial-gradient(34% 22% at 100% 0,rgba(80,190,255,.28),transparent 70%),radial-gradient(40% 24% at 0 100%,rgba(255,170,60,.38),transparent 70%),radial-gradient(42% 26% at 100% 100%,rgba(255,90,120,.36),transparent 70%),radial-gradient(45% 32% at 50% 40%,color-mix(in srgb,var(--c) 12%,transparent),transparent 70%)!important}
-body.chakra .stage{aspect-ratio:280/314!important;width:min(100cqw,89cqh)!important}
-.cspin{transform-origin:70px 140px;animation:spin 120s linear infinite}
+body.chakra .stage{aspect-ratio:280/462!important;width:min(100cqw,60.6cqh)!important}
+.cspin{transform-origin:70px 214px;animation:spin 120s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @keyframes pop{from{opacity:0;transform:scale(.7)}}
@@ -233,7 +233,7 @@ body.run header:active,body.run .views:active{opacity:1}
       <svg viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M0 8Q25 16 50 8T100 8 150 8 200 8V16H0z"/></svg>
     </div></div></div>
     <div class="layer" id="v-bounce"><div class="rail" id="rail"><div class="fill" id="bfill"></div><div class="shadow" id="bsh"></div><div class="ball" id="ball"></div></div></div>
-    <div class="layer" id="v-chakra"><svg viewBox="-70 -16 280 314" id="csvg"></svg></div>
+    <div class="layer" id="v-chakra"><svg viewBox="-70 -26 280 462" id="csvg"></svg></div>
     <div class="layer" id="v-graph"><svg class="g" viewBox="0 0 100 100"><g id="gsegs"></g><g id="gl"></g><line id="gline" x1="6" y1="30" x2="6" y2="86"/><circle id="gdot" r="2.6" cx="6" cy="80"/></svg></div>
   </div>
   <div class="dots" id="dots"></div>
@@ -318,7 +318,9 @@ body.run header:active,body.run .views:active{opacity:1}
     {n:'Ajna',         b:'ॐ',  c:'#5b4dff', d:'#3a2bd6', t:'#e0dcff', p:2,  s:'tri'}
   ];
   // chakra heights on the body: root, sacrum, navel, heart, throat, forehead
-  const CX = 70, CYS = [262, 220, 176, 122, 72, 24], CY0 = CYS[0];
+  // taller layout so the drawing fills a phone screen
+  const CX = 70, KY = 1.6, Y = y => 24 + (y - 24) * KY, MCY = 214;
+  const CYS = [262, 220, 176, 122, 72, 24].map(y => Math.round(Y(y))), CY0 = CYS[0];
   const cyOf = l => { l = Math.max(0, Math.min(CYS.length - 1, l)); const i = Math.min(CYS.length - 2, Math.floor(l)); return CYS[i] + (CYS[i + 1] - CYS[i]) * (l - i); };
   let chActive = -1, phaseHex = '#6fe3d3', booted = false, showCd = true;
   const MIN = .38, LO = 80, HI = 36, X0 = 6, X1 = 94;
@@ -420,9 +422,9 @@ body.run header:active,body.run .views:active{opacity:1}
     })[c.s];
     // spine: cervical, thoracic, lumbar vertebrae, then sacrum and coccyx
     const verts = []; const seg = (n, y0, y1, w) => { const h = (y1 - y0) / n; for (let k = 0; k < n; k++) verts.push(`<rect x="${CX - w / 2}" y="${(y0 + k * h).toFixed(1)}" width="${w}" height="${(h * .78).toFixed(1)}" rx="2"/>`); };
-    seg(7, 58, 93, 8); seg(12, 95, 170, 10.5); seg(5, 172, 210, 14);
-    verts.push(`<path d="M${CX - 12} 213H${CX + 12}L${CX + 4} 246H${CX - 4}Z"/>`);
-    [[249, 6], [254.5, 5], [259.5, 4]].forEach(([y, w]) => verts.push(`<rect x="${CX - w / 2}" y="${y}" width="${w}" height="4" rx="1.8"/>`));
+    seg(7, Y(58), Y(93), 8); seg(12, Y(95), Y(170), 10.5); seg(5, Y(172), Y(210), 14);
+    verts.push(`<path d="M${CX - 12} ${Y(213)}H${CX + 12}L${CX + 4} ${Y(246)}H${CX - 4}Z"/>`);
+    [[249, 6], [254.5, 5], [259.5, 4]].forEach(([y, w]) => verts.push(`<rect x="${CX - w / 2}" y="${Y(y).toFixed(1)}" width="${w}" height="6" rx="2"/>`));
     const spine = verts.join('');
     let nadi = `M${CX} ${top + 8}`;
     for (let i = L; i > 0; i--){ const y0 = CYS[i], y1 = CYS[i - 1], dx = i === L ? 12 : 20; nadi += `C${CX + (i % 2 ? dx : -dx)} ${y0 + 8} ${CX + (i % 2 ? dx : -dx)} ${y1 - 8} ${CX} ${y1}`; }
@@ -433,11 +435,11 @@ body.run header:active,body.run .views:active{opacity:1}
         <clipPath id="cclip"><rect id="cclipr" x="-80" y="${CY0 + 20}" width="300" height="400"/></clipPath>
       </defs>
       <g class="cspin" opacity=".28" fill="none" stroke="${GOLD}" stroke-width=".45">
-        <circle cx="${CX}" cy="140" r="128"/><circle cx="${CX}" cy="140" r="118" stroke-dasharray="1 3"/>
-        ${[...Array(24)].map((_, k) => `<path d="M${CX} 22C${CX + 9} 6 ${CX + 9} -4 ${CX} 12C${CX - 9} -4 ${CX - 9} 6 ${CX} 22" transform="rotate(${k * 15} ${CX} 140)"/>`).join('')}
-        ${[0, 60, 120, 180, 240, 300].map(d => `<circle cx="${(CX + 60 * Math.cos(d * Math.PI / 180)).toFixed(1)}" cy="${(140 + 60 * Math.sin(d * Math.PI / 180)).toFixed(1)}" r="60"/>`).join('')}
+        <circle cx="${CX}" cy="${MCY}" r="128"/><circle cx="${CX}" cy="${MCY}" r="118" stroke-dasharray="1 3"/><circle cx="${CX}" cy="${MCY}" r="200" stroke-dasharray="1 4"/>
+        ${[...Array(24)].map((_, k) => `<path d="M${CX} ${MCY - 118}C${CX + 9} ${MCY - 134} ${CX + 9} ${MCY - 144} ${CX} ${MCY - 128}C${CX - 9} ${MCY - 144} ${CX - 9} ${MCY - 134} ${CX} ${MCY - 118}" transform="rotate(${k * 15} ${CX} ${MCY})"/>`).join('')}
+        ${[0, 60, 120, 180, 240, 300].map(d => `<circle cx="${(CX + 60 * Math.cos(d * Math.PI / 180)).toFixed(1)}" cy="${(MCY + 60 * Math.sin(d * Math.PI / 180)).toFixed(1)}" r="60"/>`).join('')}
       </g>
-      <ellipse id="caur" cx="${CX}" cy="150" rx="98" ry="150" fill="url(#caura)" opacity=".4"/>
+      <ellipse id="caur" cx="${CX}" cy="${MCY}" rx="98" ry="230" fill="url(#caura)" opacity=".4"/>
       ${CH.map((c, i) => `<g id="cwash${i}" transform="translate(${CX} ${CYS[i]})" opacity=".5">${wash(c)}</g>`).join('')}
       <line x1="${CX}" y1="${CY0 + 4}" x2="${CX}" y2="${top}" stroke="${GOLD}" stroke-width=".8" opacity=".5"/>
       <g fill="#fffaf0" stroke="#c8aa78" stroke-width=".5">${spine}</g>
