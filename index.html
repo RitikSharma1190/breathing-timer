@@ -159,6 +159,30 @@ body.chakra .scrim{background:rgba(60,45,25,.35)}
 #v-chakra svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .bija{font-family:"Noto Serif Devanagari","Kohinoor Devanagari","Devanagari Sangam MN",serif;font-weight:600}
 .cl{font:500 9.5px Cinzel,Georgia,serif;letter-spacing:.06em;transition:fill .4s}
+/* full-screen layout: picture + start button, rest in settings */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.corner{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:5;opacity:.8;transition:opacity .6s,transform .3s}
+body.run .corner{opacity:.25}
+main{max-width:none!important;gap:4px!important}
+.stagebox{margin-top:0!important}
+.dots{display:none}
+.read{display:flex;align-items:baseline;justify-content:center;gap:12px;line-height:1;min-height:44px}
+#phase{font-size:22px!important}
+#count{font-size:40px!important;margin:0!important;min-width:1.3em;text-align:left}
+#hint{display:none!important}
+body.nocd .read{visibility:hidden}
+.ctl{margin:4px 0 6px!important}
+.card .views{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;padding:0!important;margin:0;animation:none;max-width:none}
+.card .views button{margin:0!important}
+body.run .card .views{opacity:1}
+body.chakra .sw[aria-checked=true] span{background:#b08a3e}
+.card .bar{width:100%;animation:none;margin-top:10px}
+.card .stats{text-align:left;opacity:1!important;font-size:15px}
+.rs{margin-top:12px;height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent;display:inline-flex;align-items:center;gap:8px;font-size:15px}
+.rs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card .inst{height:48px;justify-content:center;border-radius:14px;font-size:16px}
+body.chakra .glow{background:radial-gradient(38% 26% at 0 6%,rgba(176,148,222,.42),transparent 70%),radial-gradient(34% 22% at 100% 0,rgba(214,196,236,.3),transparent 70%),radial-gradient(40% 24% at 0 100%,rgba(244,190,140,.38),transparent 70%),radial-gradient(42% 26% at 100% 100%,rgba(240,160,130,.42),transparent 70%),radial-gradient(45% 32% at 50% 40%,color-mix(in srgb,var(--c) 12%,transparent),transparent 70%)!important}
+body.chakra .stage{width:min(100cqw,60cqh)!important}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @keyframes pop{from{opacity:0;transform:scale(.7)}}
 @keyframes ping{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
@@ -181,37 +205,21 @@ body.run header:active,body.run .views:active{opacity:1}
 .card{max-height:90dvh;overflow-y:auto;touch-action:pan-y}
 /* landscape phones */
 @media (orientation:landscape) and (max-height:520px){
-  .views{margin-top:6px}
-  main{max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:24px;row-gap:6px;align-items:center}
-  .stagebox{grid-column:1;grid-row:1/6;height:100%}
-  .read{grid-column:2;grid-row:2}.bar{grid-column:2;grid-row:3;justify-self:center}.ctl{grid-column:2;grid-row:4}.stats{grid-column:2;grid-row:5;align-self:start}
-  #hint{display:block}
+  main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:20px;align-items:center}
+  .stagebox{grid-column:1;grid-row:1/5;height:100%}
+  .read{grid-column:2;grid-row:2}.ctl{grid-column:2;grid-row:3}
 }
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.layer{transition:opacity .3s}}
 </style>
 </head>
 <body class="idle">
+<h1 class="sr">Breathing timer</h1>
+<button class="ib corner" id="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="glow"></div>
 
-<header>
-  <h1>Breathing timer</h1>
-  <div class="hd">
-  <button class="inst" id="inst" aria-label="Install app"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Install</button>
-  <button class="ib" id="gear" aria-label="Settings" title="Settings">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-  </button>
-  </div>
-</header>
 
-<div class="views" id="views" role="group" aria-label="Animation style">
-  <button type="button" data-a="orb">Orb</button>
-  <button type="button" data-a="lotus">Lotus</button>
-  <button type="button" data-a="water">Water</button>
-  <button type="button" data-a="bounce">Bounce</button>
-  <button type="button" data-a="graph">Graph</button>
-  <button type="button" data-a="chakra">Chakra</button>
-</div>
 
 <main>
   <div class="stagebox" id="sbox">
@@ -230,14 +238,8 @@ body.run header:active,body.run .views:active{opacity:1}
   </div>
 
   <div class="read" aria-live="polite"><span id="phase">Ready</span><span id="count">10</span><span id="hint">Start dabao</span></div>
-  <div class="bar" id="bar"></div>
+  <div class="ctl"><button class="big" id="go" aria-label="Start"><svg viewBox="0 0 24 24" id="goi"><path d="M8 5.5v13l11-6.5z"/></svg></button></div>
 
-  <div class="ctl">
-    <button class="sm reset" id="reset" aria-label="Reset" title="Reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
-    <button class="big" id="go" aria-label="Start"><svg viewBox="0 0 24 24" id="goi"><path d="M8 5.5v13l11-6.5z"/></svg></button>
-    <button class="sm" id="gear2" aria-label="Seconds badlo" title="Seconds badlo"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></button>
-  </div>
-  <div class="stats" id="stats"></div>
 </main>
 
 <div class="sheet" id="sheet">
@@ -245,6 +247,19 @@ body.run header:active,body.run .views:active{opacity:1}
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="sh-t">
     <div class="grab"></div>
     <h2 id="sh-t">Settings</h2>
+    <button class="inst" id="inst"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>App install karo</button>
+    <div class="sess"><h3>Abhi ka session</h3><div class="stats" id="stats"></div><div class="bar" id="bar"></div>
+      <button type="button" class="rs" id="reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset timer</button></div>
+    <div><h3>Animation</h3>
+<div class="views" id="views" role="group" aria-label="Animation style">
+  <button type="button" data-a="orb">Orb</button>
+  <button type="button" data-a="lotus">Lotus</button>
+  <button type="button" data-a="water">Water</button>
+  <button type="button" data-a="bounce">Bounce</button>
+  <button type="button" data-a="graph">Graph</button>
+  <button type="button" data-a="chakra">Chakra</button>
+</div>
+    </div>
     <div><h3>Jaldi chuno</h3><div class="presets" id="presets"></div></div>
     <div><h3>Ya apne seconds daalo (Hold/Rest 0 = skip)</h3>
       <div class="fields">
@@ -257,6 +272,7 @@ body.run header:active,body.run .views:active{opacity:1}
     <div>
       <button class="sw" id="snd" role="switch" aria-checked="true">Sound<span></span></button>
       <button class="sw" id="vib" role="switch" aria-checked="true">Vibration<span></span></button>
+      <button class="sw" id="cdn" role="switch" aria-checked="true">Countdown dikhao<span></span></button>
     </div>
     <button class="done" id="done">Done</button>
   </div>
@@ -300,20 +316,20 @@ body.run header:active,body.run .views:active{opacity:1}
     {n:'Ajna',         b:'ॐ',  c:'#4b4fb3', d:'#2a2c7a', t:'#d9dbf6', p:2,  s:'tri'}
   ];
   const CX = 70, CY0 = 262, CSTEP = 45, cyOf = l => CY0 - l * CSTEP;
-  let chActive = -1, phaseHex = '#6fe3d3', booted = false;
+  let chActive = -1, phaseHex = '#6fe3d3', booted = false, showCd = true;
   const MIN = .38, LO = 80, HI = 36, X0 = 6, X1 = 94;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let plan = [], cycleLen = 1, G = [];
   let mode = 'idle', t0 = 0, pausedMs = 0, lastKey = '', lastLeft = -1;
-  let anim = 'orb', sound = true, vibe = true, ctx = null, wake = null, hex = PH[0].c;
+  let anim = 'chakra', sound = true, vibe = true, ctx = null, wake = null, hex = PH[0].c;
 
   // ---------- settings ----------
   const vals = () => [0,1,2,3].map(i => {
     const n = Math.round(+$('f'+i).value), min = i % 2 ? 0 : 1;
     return Number.isFinite(n) ? Math.min(120, Math.max(min, n)) : min;
   });
-  const save = () => { try { localStorage.setItem('breath', JSON.stringify({v:vals(), sound, vibe, anim})); } catch {} };
+  const save = () => { try { localStorage.setItem('breath', JSON.stringify({v:vals(), sound, vibe, anim, cd:showCd, ui2:true})); } catch {} };
   const load = () => { try { return JSON.parse(localStorage.getItem('breath') || 'null'); } catch { return null; } };
 
   function build(){
@@ -573,10 +589,9 @@ body.run header:active,body.run .views:active{opacity:1}
   $('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ setAnim(b.dataset.a); save(); } });
 
   // settings sheet
-  const openSheet = () => { $('sheet').classList.add('open'); setTimeout(() => $('done').focus(), 50); };
+  const openSheet = () => { $('sheet').classList.add('open'); document.querySelector('#sheet .card').scrollTop = 0; setTimeout(() => $('done').focus({preventScroll: true}), 50); };
   const closeSheet = () => { $('sheet').classList.remove('open'); $('gear').focus(); };
   $('gear').addEventListener('click', openSheet);
-  $('gear2').addEventListener('click', openSheet);
   $('scrim').addEventListener('click', closeSheet);
   $('done').addEventListener('click', closeSheet);
   addEventListener('keydown', e => { if (e.key === 'Escape' && $('sheet').classList.contains('open')) closeSheet(); });
@@ -624,6 +639,7 @@ body.run header:active,body.run .views:active{opacity:1}
   });
   sw('snd', v => { sound = v; if (v && !ctx){ try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} } });
   sw('vib', v => vibe = v);
+  sw('cdn', v => { showCd = v; document.body.classList.toggle('nocd', !v); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'run'){ wake = null; keepAwake(true); } });
 
   // petals + bubbles
@@ -635,9 +651,11 @@ body.run header:active,body.run .views:active{opacity:1}
   if (saved){
     saved.v?.forEach((n,i) => $('f'+i).value = n);
     sound = saved.sound !== false; vibe = saved.vibe !== false;
-    if (ANIMS.includes(saved.anim)) anim = saved.anim;
+    if (saved.ui2 && ANIMS.includes(saved.anim)) anim = saved.anim;
+    showCd = saved.cd !== false;
   }
   $('snd').setAttribute('aria-checked', sound); $('vib').setAttribute('aria-checked', vibe);
+  $('cdn').setAttribute('aria-checked', showCd); document.body.classList.toggle('nocd', !showCd);
   buildChakras(); setAnim(anim); build(); reset(); booted = true;
   requestAnimationFrame(frame);
 
