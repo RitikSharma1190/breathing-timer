@@ -87,11 +87,36 @@ footer{text-align:center;color:var(--soft);font-size:13px;margin-top:12px;positi
 #hint{display:block;font-size:clamp(13px,3.4vw,15px);opacity:.75;margin-top:4px;font-weight:400}
 h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft);letter-spacing:0;margin-top:4px}
 .running .panel .fields input,.running .presets button{opacity:.5;pointer-events:none}
+.views{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:560px;width:100%;margin:10px auto 0}
+.views button{height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--soft);font:inherit;font-size:15px;cursor:pointer}
+.views button[aria-pressed=true]{background:var(--c);color:#06202a;border-color:transparent;font-weight:600}
+.layer{position:absolute;inset:0;display:none;place-items:center}
+body[data-anim=orb] #v-orb,body[data-anim=lotus] #v-lotus,body[data-anim=water] #v-water,body[data-anim=graph] #v-graph{display:grid}
+body:not([data-anim=orb]) .read{color:var(--ink);text-shadow:0 2px 14px rgba(0,0,0,.65)}
+body[data-anim=graph] .ring{display:none}
+body[data-anim=graph] .read{align-self:start;margin-top:6%}
+.pt{position:absolute;left:39%;top:12%;width:22%;height:38%;transform-origin:50% 100%;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+  background:linear-gradient(to top,color-mix(in srgb,var(--c) 55%,#04141b),var(--c) 55%,rgba(255,255,255,.9));opacity:.78;
+  transform:rotate(calc(var(--k)*45deg*(.15 + var(--o,0)*.85))) scale(calc(.5 + var(--o,0)*.5));transition:background .8s}
+.pt.in{left:41%;top:22%;width:18%;height:28%;opacity:.9;transform:rotate(calc((var(--k)*45deg + 22.5deg)*(.1 + var(--o,0)*.9))) scale(calc(.55 + var(--o,0)*.45))}
+.core{position:absolute;width:16%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,var(--hold) 60%,#b8862a);box-shadow:0 0 30px color-mix(in srgb,var(--c) 60%,transparent)}
+.tank{position:relative;width:80%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid color-mix(in srgb,var(--c) 50%,transparent);background:rgba(0,0,0,.22);box-shadow:inset 0 0 40px rgba(0,0,0,.35),0 0 50px color-mix(in srgb,var(--c) 25%,transparent);transition:border-color .8s}
+.lvl{position:absolute;left:0;right:0;bottom:0;height:calc(6% + var(--o,0)*82%);background:linear-gradient(color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 35%,#04141b));transition:background .8s}
+.lvl svg{position:absolute;bottom:calc(100% - 1px);left:0;width:200%;height:16px;animation:drift 3.5s linear infinite}
+.lvl svg path{fill:color-mix(in srgb,var(--c) 85%,#fff);transition:fill .8s}
+.lvl svg+svg{opacity:.45;animation-duration:5.5s;animation-direction:reverse;bottom:calc(100% + 2px)}
+#v-graph svg{width:100%;height:100%;overflow:visible}
+#v-graph .seg{fill:none;stroke-width:2.4;stroke-linecap:round;opacity:.3;transition:opacity .4s}
+#v-graph .seg.on{opacity:1}
+#v-graph .area{opacity:.12;transition:fill .8s}
+#gdot{fill:var(--c);filter:drop-shadow(0 0 4px var(--c))}
+#gline{stroke:var(--c);stroke-width:.5;stroke-dasharray:1.5 1.5;opacity:.6}
+#gl text{font:4px Outfit,sans-serif;fill:var(--soft);text-anchor:middle}
 @media(max-height:700px){.stage{width:min(76vw,44dvh)}.panel{padding:12px;gap:10px}}
 @media(prefers-reduced-motion:reduce){.ripple{display:none}.sea svg{animation:none}}
 </style>
 </head>
-<body class="idle">
+<body class="idle" data-anim="orb">
 <div class="glow"></div>
 <div class="sea" aria-hidden="true">
   <svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path fill="#0e4a5a" d="M0 120C120 90 240 90 360 120S600 150 720 120 960 90 1080 120 1320 150 1440 120V200H0z"/><path fill="#0e4a5a" transform="translate(1440 0)" d="M0 120C120 90 240 90 360 120S600 150 720 120 960 90 1080 120 1320 150 1440 120V200H0z"/></svg>
@@ -108,16 +133,27 @@ h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft);letter-s
     </button>
   </div>
 </header>
+<div class="views" id="views" role="group" aria-label="Animation style">
+  <button type="button" data-a="orb" aria-pressed="true">Orb</button>
+  <button type="button" data-a="lotus" aria-pressed="false">Lotus</button>
+  <button type="button" data-a="water" aria-pressed="false">Water</button>
+  <button type="button" data-a="graph" aria-pressed="false">Graph</button>
+</div>
 
 <main>
   <div class="stage" id="stage">
-    <div class="ripple" id="r1"></div><div class="ripple" id="r2"></div>
+    <div class="layer" id="v-orb"><div class="ripple" id="r1"></div><div class="ripple" id="r2"></div><div class="orb" id="orb"></div></div>
+    <div class="layer" id="v-lotus"><div id="petals" style="position:absolute;inset:0"></div><div class="core"></div></div>
+    <div class="layer" id="v-water"><div class="tank"><div class="lvl">
+      <svg viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M0 8Q25 0 50 8T100 8 150 8 200 8V16H0z"/></svg>
+      <svg viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M0 8Q25 16 50 8T100 8 150 8 200 8V16H0z"/></svg>
+    </div></div></div>
+    <div class="layer" id="v-graph"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="gsegs"></g><g id="gl"></g><line id="gline" x1="0" y1="30" x2="0" y2="86"/><circle id="gdot" r="2.6" cx="6" cy="80"/></svg></div>
     <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
       <circle id="track" cx="50" cy="50" r="48"/>
       <circle id="prog" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
       <circle id="dot" cx="98" cy="50" r="2.4"/>
     </svg>
-    <div class="orb" id="orb"></div>
     <div class="read" aria-live="polite"><span id="phase">Ready</span><span id="count">10</span><span id="hint">Start dabao</span></div>
   </div>
 
@@ -156,6 +192,31 @@ h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft);letter-s
     {n:'5 · 5 · 5', v:[5,5,5,0]}
   ];
   const MIN = .38, MAX = 1;
+  let anim = 'orb', G = [];
+  const LO = 80, HI = 36, X0 = 6, X1 = 94;
+  $('petals').innerHTML = [0,1,2,3,4,5,6,7].map(k => `<div class="pt" style="--k:${k-3.5}"></div>`).join('') + [0,1,2,3,4,5,6,7].map(k => `<div class="pt in" style="--k:${k-3.5}"></div>`).join('');
+  function setAnim(a){
+    anim = a; document.body.dataset.anim = a;
+    [...$('views').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.a === a));
+  }
+  $('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ setAnim(b.dataset.a); save(); } });
+  function buildGraph(){
+    const w = (X1 - X0) / cycleLen; let x = X0, y = LO;
+    G = plan.map(p => {
+      const x2 = x + p.d * w, y2 = p.i === 0 || p.i === 1 ? HI : LO, m = (x + x2) / 2;
+      const d = `M${x} ${y}C${m} ${y} ${m} ${y2} ${x2} ${y2}`;
+      const g = {i:p.i, x, x2, y, y2, d}; x = x2; y = y2; return g;
+    });
+    const area = `M${X0} 86L${X0} ${LO}` + G.map(g => g.d.replace(/^M[^C]+/, '')).join('') + `L${X1} 86Z`;
+    $('gsegs').innerHTML = `<path class="area" d="${area}" fill="var(--c)"/>` + G.map(g => `<path class="seg" data-i="${g.i}" d="${g.d}" stroke="${COLORS[g.i]}"/>`).join('');
+    $('gl').innerHTML = G.map(g => `<text x="${(g.x + g.x2) / 2}" y="94">${NAMES[g.i]}</text>`).join('');
+  }
+  function graphAt(idx, f){
+    const g = G[idx]; if (!g) return;
+    const x = g.x + (g.x2 - g.x) * f, y = g.y + (g.y2 - g.y) * ease(f);
+    $('gdot').setAttribute('cx', x.toFixed(2)); $('gdot').setAttribute('cy', y.toFixed(2));
+    $('gline').setAttribute('x1', x.toFixed(2)); $('gline').setAttribute('x2', x.toFixed(2)); $('gline').setAttribute('y1', (y + 3).toFixed(2));
+  }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let plan = [], cycleLen = 0, running = false, t0 = 0, pausedAt = 0, raf = 0, lastKey = '', lastCount = -1;
@@ -163,7 +224,7 @@ h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft);letter-s
 
   // settings persistence
   const load = () => { try { return JSON.parse(localStorage.getItem('breath') || 'null'); } catch { return null; } };
-  const save = () => { try { localStorage.setItem('breath', JSON.stringify({v:vals(), sound, vibe})); } catch {} };
+  const save = () => { try { localStorage.setItem('breath', JSON.stringify({v:vals(), sound, vibe, anim})); } catch {} };
 
   const vals = () => [0,1,2,3].map(i => {
     const n = Math.round(+$('f'+i).value);
@@ -177,6 +238,7 @@ h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft);letter-s
     plan = []; let at = 0;
     v.forEach((d,i) => { if (d > 0){ plan.push({i, d, at}); at += d; } });
     cycleLen = at;
+    buildGraph();
     $('steps').innerHTML = plan.map(p => `<span data-i="${p.i}">${NAMES[p.i]} ${p.d}s</span>`).join('');
     PRESETS.forEach((p,k) => $('presets').children[k].classList.toggle('on', p.v.join() === v.join()));
   }
@@ -222,6 +284,7 @@ h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft);letter-s
       document.documentElement.style.setProperty('--c', COLORS[p.i]);
       $('phase').textContent = NAMES[p.i]; $('hint').textContent = HINTS[p.i];
       [...$('steps').children].forEach(el => el.classList.toggle('on', +el.dataset.i === p.i));
+      [...$('gsegs').querySelectorAll('.seg')].forEach(el => el.classList.toggle('on', +el.dataset.i === p.i));
       $('cyc').textContent = cyc;
       beep(p.i);
     }
@@ -229,6 +292,8 @@ h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft);letter-s
     if (left !== lastCount){ lastCount = left; $('count').textContent = left; $('tm').textContent = fmt(elapsed); }
 
     $('orb').style.transform = `scale(${s})`;
+    $('stage').style.setProperty('--o', ((s - MIN) / (MAX - MIN)).toFixed(4));
+    graphAt(plan.indexOf(p), f);
     $('prog').setAttribute('stroke-dashoffset', (100 - f * 100).toFixed(2));
     const a = f * Math.PI * 2;
     $('dot').setAttribute('cx', (50 + 48 * Math.cos(a)).toFixed(2));
@@ -246,6 +311,9 @@ h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft);letter-s
     document.body.classList.add('idle');
     document.documentElement.style.removeProperty('--c');
     $('orb').style.transform = `scale(${MIN})`;
+    $('stage').style.setProperty('--o', 0);
+    graphAt(0, 0);
+    $('gsegs').querySelectorAll('.seg').forEach(el => el.classList.remove('on'));
     $('prog').setAttribute('stroke-dashoffset', 100);
     $('dot').setAttribute('cx', 98); $('dot').setAttribute('cy', 50);
     $('r1').style.opacity = $('r2').style.opacity = 0;
@@ -306,9 +374,10 @@ h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft);letter-s
   if (saved){
     saved.v?.forEach((n,i) => $('f'+i).value = n);
     sound = saved.sound !== false; vibe = saved.vibe !== false;
+    if (['orb','lotus','water','graph'].includes(saved.anim)) anim = saved.anim;
     $('snd').setAttribute('aria-pressed', sound); $('vib').setAttribute('aria-pressed', vibe);
   }
-  build(); idle();
+  setAnim(anim); build(); idle();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
