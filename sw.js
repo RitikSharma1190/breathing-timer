@@ -1,7 +1,7 @@
 // Offline support: app files are cached on install.
 // Pages: network first (always fresh when online), cache when offline.
 // Other files (icons, fonts): cache first, refreshed in the background.
-const C = 'breath-v12';
+const C = 'breath-v13';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 

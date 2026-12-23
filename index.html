@@ -424,14 +424,12 @@ body.run header:active,body.run .views:active{opacity:1}
     verts.push(`<path d="M${CX - 12} 213H${CX + 12}L${CX + 4} 246H${CX - 4}Z"/>`);
     [[249, 6], [254.5, 5], [259.5, 4]].forEach(([y, w]) => verts.push(`<rect x="${CX - w / 2}" y="${y}" width="${w}" height="4" rx="1.8"/>`));
     const spine = verts.join('');
-    const body = `M61 54C61 65 58 72 46 77C34 81 28 88 27 102C26 130 34 160 42 186C44 200 41 214 36 226C16 232 8 246 8 262C8 282 32 292 70 292C108 292 132 282 132 262C132 246 124 232 104 226C99 214 96 200 98 186C106 160 114 130 113 102C112 88 106 81 94 77C82 72 79 65 79 54Z`;
     let nadi = `M${CX} ${top + 8}`;
     for (let i = L; i > 0; i--){ const y0 = CYS[i], y1 = CYS[i - 1], dx = i === L ? 12 : 20; nadi += `C${CX + (i % 2 ? dx : -dx)} ${y0 + 8} ${CX + (i % 2 ? dx : -dx)} ${y1 - 8} ${CX} ${y1}`; }
     const nadi2 = nadi.replace(/C(\d+\.?\d*)/g, (m, x) => 'C' + (2 * CX - +x));
     $('csvg').innerHTML = `<defs>
         <linearGradient id="cen" gradientUnits="userSpaceOnUse" x1="0" y1="${CY0}" x2="0" y2="${top}">${CH.map((c, i) => `<stop offset="${((CY0 - CYS[i]) / (CY0 - top)).toFixed(3)}" stop-color="${c.c}"/>`).join('')}</linearGradient>
         <radialGradient id="caura"><stop offset="0" style="stop-color:var(--c)" stop-opacity=".45"/><stop offset=".6" style="stop-color:var(--c)" stop-opacity=".14"/><stop offset="1" style="stop-color:var(--c)" stop-opacity="0"/></radialGradient>
-        <linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#f6e7ff" stop-opacity=".55"/></linearGradient>
         <clipPath id="cclip"><rect id="cclipr" x="-80" y="${CY0 + 20}" width="300" height="400"/></clipPath>
       </defs>
       <g class="cspin" opacity=".28" fill="none" stroke="${GOLD}" stroke-width=".45">
@@ -440,12 +438,6 @@ body.run header:active,body.run .views:active{opacity:1}
         ${[0, 60, 120, 180, 240, 300].map(d => `<circle cx="${(CX + 60 * Math.cos(d * Math.PI / 180)).toFixed(1)}" cy="${(140 + 60 * Math.sin(d * Math.PI / 180)).toFixed(1)}" r="60"/>`).join('')}
       </g>
       <ellipse id="caur" cx="${CX}" cy="150" rx="98" ry="150" fill="url(#caura)" opacity=".4"/>
-      <g id="cbody">
-        <path d="M30 96C18 140 14 196 22 244M110 96C122 140 126 196 118 244" fill="none" stroke="#e9d6f2" stroke-width="13" stroke-linecap="round" opacity=".8"/>
-        <path d="${body}" fill="url(#cbg)" stroke="${GOLD}" stroke-width=".7" stroke-opacity=".45"/>
-        <ellipse cx="${CX}" cy="30" rx="21" ry="26" fill="url(#cbg)" stroke="${GOLD}" stroke-width=".7" stroke-opacity=".45"/>
-        <circle cx="21" cy="248" r="5" fill="#fff" stroke="${GOLD}" stroke-width=".6" stroke-opacity=".6"/><circle cx="119" cy="248" r="5" fill="#fff" stroke="${GOLD}" stroke-width=".6" stroke-opacity=".6"/>
-      </g>
       ${CH.map((c, i) => `<g id="cwash${i}" transform="translate(${CX} ${CYS[i]})" opacity=".5">${wash(c)}</g>`).join('')}
       <line x1="${CX}" y1="${CY0 + 4}" x2="${CX}" y2="${top}" stroke="${GOLD}" stroke-width=".8" opacity=".5"/>
       <g fill="#fffaf0" stroke="#c8aa78" stroke-width=".5">${spine}</g>
@@ -484,9 +476,7 @@ body.run header:active,body.run .views:active{opacity:1}
     $('cclipr').setAttribute('y', (y - 2).toFixed(1));
     $('cdot').setAttribute('cy', y.toFixed(1)); $('cdg').setAttribute('cy', y.toFixed(1));
     $('cdg').setAttribute('r', (8 + 3 * Math.sin(now / 300)).toFixed(2));
-    // the body breathes: chest widens on inhale, aura grows
-    const sc = 1 + .035 * o;
-    $('cbody').setAttribute('transform', `translate(${CX} 180) scale(${sc.toFixed(4)} ${(1 + .012 * o).toFixed(4)}) translate(${-CX} -180)`);
+    // the aura grows on inhale
     $('caur').setAttribute('opacity', (.3 + .55 * o).toFixed(3));
     $('caur').setAttribute('rx', (92 + 14 * o).toFixed(1));
     const t = Math.max(0, lv - L + 1);
