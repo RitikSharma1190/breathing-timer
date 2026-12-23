@@ -20,14 +20,16 @@
 <style>
 :root{color-scheme:dark;--bg:#082430;--bg2:#03121a;--ink:#eaf8f6;--soft:#8fb6b9;--line:rgba(255,255,255,.12);--c:#6fe3d3}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
 body{margin:0;color:var(--ink);font:16px/1.5 Outfit,system-ui,-apple-system,sans-serif;overflow:hidden;
   background:radial-gradient(120% 80% at 50% 30%,#0f3d4f 0%,var(--bg) 50%,var(--bg2) 100%);
   display:flex;flex-direction:column;height:100dvh;
   padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .glow{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(45% 32% at 50% 36%,color-mix(in srgb,var(--c) 26%,transparent),transparent 70%);transition:background 1.2s}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #ffcf70;outline-offset:3px}
 
 header{display:flex;align-items:center;justify-content:space-between;max-width:520px;width:100%;margin:0 auto;animation:rise .7s both}
@@ -45,15 +47,19 @@ h1{font-size:22px;font-weight:600;margin:0}
 .toast button{border:0;background:var(--ink);color:#06202a;border-radius:10px;height:40px;padding:0 14px;font-weight:600}
 .ib svg,.sm svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-.views{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:520px;width:100%;margin:12px auto 0;padding:2px;animation:rise .7s .1s both}
+.views{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);padding-inline:14px!important;max-width:520px;width:100%;margin:12px auto 0;padding:2px;animation:rise .7s .1s both}
 .views::-webkit-scrollbar{display:none}
 .views button:first-child{margin-left:auto}.views button:last-child{margin-right:auto}
 .views button{flex:none;height:38px;padding:0 15px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--soft);font-size:15px;transition:background .4s,color .4s,transform .2s}
 .views button:active{transform:scale(.94)}
 .views button[aria-pressed=true]{background:var(--c);color:#06202a;border-color:transparent;font-weight:600}
 
-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;max-width:520px;width:100%;margin:0 auto;min-height:0}
-.stage{position:relative;width:min(84vw,40dvh,400px);aspect-ratio:1;flex:none;animation:pop .9s .15s both}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;max-width:520px;width:100%;margin:0 auto;min-height:0}
+.stagebox{flex:1;min-height:150px;width:100%;display:grid;place-items:center;container-type:size;touch-action:pan-y;position:relative;margin-top:6px}
+.dots{position:absolute;bottom:-2px;left:0;right:0;display:flex;gap:6px;justify-content:center;pointer-events:none}
+.dots i{width:6px;height:6px;border-radius:9px;background:var(--line);transition:width .3s,background .3s}
+.dots i.on{width:18px;background:var(--c)}
+.stage{position:relative;width:min(96cqw,92cqh,440px);aspect-ratio:1;flex:none;animation:pop .9s .15s both}
 .layer{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.85) rotate(-8deg);transition:opacity .5s,transform .6s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
 .layer.on{opacity:1;transform:none}
 
@@ -93,8 +99,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 
 /* readout */
 .read{text-align:center;line-height:1.1;animation:rise .7s .25s both}
-#phase{display:block;font-size:clamp(22px,6vw,28px);font-weight:600;color:var(--c);transition:color .6s}
-#count{display:block;font-size:clamp(52px,15vw,76px);font-weight:300;font-variant-numeric:tabular-nums;margin:2px 0}
+#phase{display:block;font-size:clamp(20px,3.2dvh,28px);font-weight:600;color:var(--c);transition:color .6s}
+#count{display:block;font-size:clamp(44px,8.5dvh,76px);font-weight:300;font-variant-numeric:tabular-nums;margin:2px 0}
 #hint{display:block;color:var(--soft);font-size:15px;min-height:1.2em}
 
 /* cycle bar */
@@ -143,7 +149,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 /* chakra (light parchment theme) */
 body.chakra{--ink:#4a3b2a;--soft:#8c785f;--line:rgba(90,65,30,.2);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 80% at 50% 30%,#fbf6ea 0%,#f3e8d2 65%,#e8d9bb 100%)}
 body.chakra .glow{background:radial-gradient(35% 22% at 0 8%,rgba(170,140,220,.35),transparent 70%),radial-gradient(35% 22% at 100% 96%,rgba(240,150,110,.35),transparent 70%),radial-gradient(45% 32% at 50% 36%,color-mix(in srgb,var(--c) 16%,transparent),transparent 70%)}
-body.chakra .stage{aspect-ratio:3/5;width:auto;height:min(50dvh,540px);max-width:84vw}
+body.chakra .stage{aspect-ratio:3/5;width:min(96cqw,60cqh);height:auto}
 body.chakra .views button[aria-pressed=true],body.chakra .big,body.chakra .done,body.chakra .presets button.on,body.chakra .inst{color:#fff}
 body.chakra .bar i{background:rgba(90,65,30,.12)}
 body.chakra .card,body.chakra .toast{background:#f7efdd}
@@ -158,7 +164,29 @@ body.chakra .scrim{background:rgba(60,45,25,.35)}
 @keyframes ping{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
 @keyframes drift{to{transform:translateX(-50%)}}
 @keyframes bub{from{transform:translateY(0);opacity:0}15%{opacity:1}to{transform:translateY(-320px);opacity:0}}
-@media(max-height:640px){.stage{width:min(70vw,34dvh)}#count{font-size:44px}.big{width:64px;height:64px}}
+@media(max-height:660px){#hint{display:none}.big{width:66px;height:66px}.ctl{margin-top:0}}
+/* focus while running: dim the chrome */
+header,.views,.stats{transition:opacity .6s}
+body.run header,body.run .views,body.run .stats{opacity:.3}
+body.run header:active,body.run .views:active{opacity:1}
+/* steppers in settings */
+.fields{grid-template-columns:1fr!important;gap:6px!important}
+.fields label{display:flex!important;align-items:center;justify-content:space-between;text-align:left!important;font-size:16px!important;color:var(--ink)!important}
+.fields label i{width:10px;height:10px;border-radius:50%;margin-right:10px;display:inline-block}
+.fields .lb{flex:1;display:flex;align-items:center}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:22px;line-height:1;display:grid;place-items:center}
+.step button:active{transform:scale(.92)}
+.fields .step input{width:64px!important;height:44px!important}
+.card{max-height:90dvh;overflow-y:auto;touch-action:pan-y}
+/* landscape phones */
+@media (orientation:landscape) and (max-height:520px){
+  .views{margin-top:6px}
+  main{max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:24px;row-gap:6px;align-items:center}
+  .stagebox{grid-column:1;grid-row:1/6;height:100%}
+  .read{grid-column:2;grid-row:2}.bar{grid-column:2;grid-row:3;justify-self:center}.ctl{grid-column:2;grid-row:4}.stats{grid-column:2;grid-row:5;align-self:start}
+  #hint{display:block}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.layer{transition:opacity .3s}}
 </style>
 </head>
@@ -186,6 +214,7 @@ body.chakra .scrim{background:rgba(60,45,25,.35)}
 </div>
 
 <main>
+  <div class="stagebox" id="sbox">
   <div class="stage" id="stage" aria-hidden="true">
     <div class="layer" id="v-orb"><div class="ripple" id="r1"></div><div class="ripple" id="r2"></div><div class="orb" id="orb"></div></div>
     <div class="layer" id="v-lotus"><div id="petals" style="position:absolute;inset:0"></div><div class="core"></div></div>
@@ -196,6 +225,8 @@ body.chakra .scrim{background:rgba(60,45,25,.35)}
     <div class="layer" id="v-bounce"><div class="rail" id="rail"><div class="fill" id="bfill"></div><div class="shadow" id="bsh"></div><div class="ball" id="ball"></div></div></div>
     <div class="layer" id="v-chakra"><svg viewBox="0 -30 200 364" id="csvg"></svg></div>
     <div class="layer" id="v-graph"><svg class="g" viewBox="0 0 100 100"><g id="gsegs"></g><g id="gl"></g><line id="gline" x1="6" y1="30" x2="6" y2="86"/><circle id="gdot" r="2.6" cx="6" cy="80"/></svg></div>
+  </div>
+  <div class="dots" id="dots"></div>
   </div>
 
   <div class="read" aria-live="polite"><span id="phase">Ready</span><span id="count">10</span><span id="hint">Start dabao</span></div>
@@ -217,10 +248,10 @@ body.chakra .scrim{background:rgba(60,45,25,.35)}
     <div><h3>Jaldi chuno</h3><div class="presets" id="presets"></div></div>
     <div><h3>Ya apne seconds daalo (Hold/Rest 0 = skip)</h3>
       <div class="fields">
-        <label for="f0">Inhale<input id="f0" type="number" inputmode="numeric" min="1" max="120" value="10"></label>
-        <label for="f1">Hold<input id="f1" type="number" inputmode="numeric" min="0" max="120" value="10"></label>
-        <label for="f2">Exhale<input id="f2" type="number" inputmode="numeric" min="1" max="120" value="10"></label>
-        <label for="f3">Rest<input id="f3" type="number" inputmode="numeric" min="0" max="120" value="0"></label>
+        <label for="f0"><span class="lb"><i style="background:#6fe3d3"></i>Inhale</span><span class="step"><button type="button" data-f="0" data-s="-1" aria-label="Inhale kam karo">−</button><input id="f0" type="number" inputmode="numeric" min="1" max="120" value="10"><button type="button" data-f="0" data-s="1" aria-label="Inhale badhao">+</button></span></label>
+        <label for="f1"><span class="lb"><i style="background:#ffcf70"></i>Hold</span><span class="step"><button type="button" data-f="1" data-s="-1" aria-label="Hold kam karo">−</button><input id="f1" type="number" inputmode="numeric" min="0" max="120" value="10"><button type="button" data-f="1" data-s="1" aria-label="Hold badhao">+</button></span></label>
+        <label for="f2"><span class="lb"><i style="background:#9db6ff"></i>Exhale</span><span class="step"><button type="button" data-f="2" data-s="-1" aria-label="Exhale kam karo">−</button><input id="f2" type="number" inputmode="numeric" min="1" max="120" value="10"><button type="button" data-f="2" data-s="1" aria-label="Exhale badhao">+</button></span></label>
+        <label for="f3"><span class="lb"><i style="background:#d59cff"></i>Rest</span><span class="step"><button type="button" data-f="3" data-s="-1" aria-label="Rest kam karo">−</button><input id="f3" type="number" inputmode="numeric" min="0" max="120" value="0"><button type="button" data-f="3" data-s="1" aria-label="Rest badhao">+</button></span></label>
       </div>
     </div>
     <div>
@@ -269,7 +300,7 @@ body.chakra .scrim{background:rgba(60,45,25,.35)}
     {n:'Ajna',         b:'ॐ',  c:'#4b4fb3', d:'#2a2c7a', t:'#d9dbf6', p:2,  s:'tri'}
   ];
   const CX = 70, CY0 = 262, CSTEP = 45, cyOf = l => CY0 - l * CSTEP;
-  let chActive = -1, phaseHex = '#6fe3d3';
+  let chActive = -1, phaseHex = '#6fe3d3', booted = false;
   const MIN = .38, LO = 80, HI = 36, X0 = 6, X1 = 94;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -308,7 +339,11 @@ body.chakra .scrim{background:rgba(60,45,25,.35)}
     document.body.classList.toggle('chakra', a === 'chakra');
     document.querySelector('meta[name=theme-color]').content = a === 'chakra' ? '#f4ead6' : '#082430';
     chActive = -1; if (a !== 'chakra') setColor(phaseHex);
-    [...$('views').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.a === a));
+    [...$('views').children].forEach(b => {
+      const on = b.dataset.a === a; b.setAttribute('aria-pressed', on);
+      if (on){ const v = $('views'); v.scrollTo({left: b.offsetLeft - v.clientWidth / 2 + b.offsetWidth / 2, behavior: booted ? 'smooth' : 'auto'}); }
+    });
+    $('dots').innerHTML = ANIMS.map(k => `<i class="${k === a ? 'on' : ''}"></i>`).join('');
   }
 
   // ---------- helpers ----------
@@ -513,16 +548,17 @@ body.chakra .scrim{background:rgba(60,45,25,.35)}
     ctx?.resume?.();
     if (mode === 'idle'){ lastKey = ''; lastLeft = -1; t0 = performance.now(); }
     else { t0 = performance.now() - pausedMs; lastKey = ''; }
-    mode = 'run'; document.body.classList.remove('idle');
+    mode = 'run'; document.body.classList.remove('idle'); document.body.classList.add('run');
+    if (vibe && navigator.vibrate) navigator.vibrate(15);
     setBtn(false); keepAwake(true);
   }
   function pause(){
-    pausedMs = performance.now() - t0; mode = 'pause';
+    pausedMs = performance.now() - t0; mode = 'pause'; document.body.classList.remove('run');
     setBtn(true); keepAwake(false);
     $('hint').textContent = 'Paused';
   }
   function reset(){
-    mode = 'idle'; pausedMs = 0; document.body.classList.add('idle');
+    mode = 'idle'; pausedMs = 0; document.body.classList.add('idle'); document.body.classList.remove('run');
     setBtn(true); keepAwake(false); setPhaseColor(PH[0].c); chActive = -1;
     $('phase').textContent = 'Ready'; $('hint').textContent = 'Start dabao';
     $('count').textContent = plan[0]?.d ?? '';
@@ -552,6 +588,35 @@ body.chakra .scrim{background:rgba(60,45,25,.35)}
     PRESETS[+b.dataset.k].v.forEach((n,i) => $('f'+i).value = n); applySettings();
   });
   for (let i = 0; i < 4; i++) $('f'+i).addEventListener('change', applySettings);
+  // − / + steppers (hold to repeat)
+  document.querySelectorAll('.step button').forEach(b => {
+    let tm = 0;
+    const once = () => { const f = $('f' + b.dataset.f); f.value = (+f.value || 0) + +b.dataset.s; build(); if (vibe && navigator.vibrate) navigator.vibrate(8); };
+    const stop = () => { if (tm){ clearTimeout(tm); tm = 0; applySettings(); } };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); once(); const rep = d => tm = setTimeout(() => { once(); rep(Math.max(60, d * .8)); }, d); rep(400); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, stop));
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); once(); applySettings(); } });
+  });
+
+  // swipe the animation left/right to change style
+  { let x0 = null, y0 = 0;
+    $('sbox').addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
+    $('sbox').addEventListener('pointerup', e => {
+      if (x0 === null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5){
+        const k = (ANIMS.indexOf(anim) + (dx < 0 ? 1 : -1) + ANIMS.length) % ANIMS.length;
+        setAnim(ANIMS[k]); save(); if (vibe && navigator.vibrate) navigator.vibrate(10);
+      }
+    });
+    $('sbox').addEventListener('pointercancel', () => x0 = null);
+  }
+
+  // drag the settings sheet down to close it
+  { const card = document.querySelector('#sheet .card'); let y0 = null, dy = 0;
+    card.addEventListener('touchstart', e => { if (card.scrollTop <= 0 && !e.target.closest('input,button:not(.grab)')) { y0 = e.touches[0].clientY; dy = 0; } }, {passive:true});
+    card.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); card.style.transition = 'none'; card.style.transform = `translateY(${dy}px)`; }, {passive:true});
+    card.addEventListener('touchend', () => { if (y0 === null) return; y0 = null; card.style.transition = card.style.transform = ''; if (dy > 90) closeSheet(); });
+  }
 
   const sw = (id, set) => $(id).addEventListener('click', () => {
     const v = $(id).getAttribute('aria-checked') !== 'true';
@@ -573,7 +638,7 @@ body.chakra .scrim{background:rgba(60,45,25,.35)}
     if (ANIMS.includes(saved.anim)) anim = saved.anim;
   }
   $('snd').setAttribute('aria-checked', sound); $('vib').setAttribute('aria-checked', vibe);
-  buildChakras(); setAnim(anim); build(); reset();
+  buildChakras(); setAnim(anim); build(); reset(); booted = true;
   requestAnimationFrame(frame);
 
   // ---------- progressive web app ----------
