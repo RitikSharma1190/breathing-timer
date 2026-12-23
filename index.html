@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Breathing timer</title>
-<meta name="description" content="Breathing exercise timer: inhale, hold and exhale with a calm animated circle.">
+<meta name="description" content="Breathing exercise timer: inhale, hold and exhale with calm animations.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -15,187 +15,201 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap">
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#082430;--bg2:#04141b;--ink:#eaf8f6;--soft:#93bcbf;--line:rgba(255,255,255,.12);
-  --in:#6fe3d3;--hold:#ffcf70;--out:#9db6ff;--rest:#d59cff;
-  --c:var(--in);
-}
+:root{color-scheme:dark;--bg:#082430;--bg2:#03121a;--ink:#eaf8f6;--soft:#8fb6b9;--line:rgba(255,255,255,.12);--c:#6fe3d3}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{
-  margin:0;color:var(--ink);font:16px/1.5 Outfit,system-ui,-apple-system,sans-serif;overflow-x:clip;
-  background:radial-gradient(120% 80% at 50% 30%,#0f3d4f 0%,var(--bg) 50%,var(--bg2) 100%) fixed;
-  min-height:100dvh;display:flex;flex-direction:column;
-  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
-}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:560px;width:100%;margin:0 auto}
-h1{font-weight:600;font-size:clamp(24px,6vw,32px);line-height:1.05;margin:0;letter-spacing:-.01em}
-.icons{display:flex;gap:8px}
-.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
-.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.ib[aria-pressed=false]{color:var(--soft);opacity:.6}
+body{margin:0;color:var(--ink);font:16px/1.5 Outfit,system-ui,-apple-system,sans-serif;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 30%,#0f3d4f 0%,var(--bg) 50%,var(--bg2) 100%);
+  display:flex;flex-direction:column;height:100dvh;
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.glow{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(45% 32% at 50% 36%,color-mix(in srgb,var(--c) 26%,transparent),transparent 70%);transition:background 1.2s}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ffcf70;outline-offset:3px}
 
-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;max-width:560px;width:100%;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;max-width:520px;width:100%;margin:0 auto;animation:rise .7s both}
+h1{font-size:22px;font-weight:600;margin:0}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);display:grid;place-items:center;padding:0;transition:transform .3s}
+.ib:hover{transform:rotate(30deg)}
+.ib svg,.sm svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-.stage{position:relative;width:min(84vw,52dvh,440px);aspect-ratio:1;display:grid;place-items:center;margin-top:8px}
-.ripple{position:absolute;inset:7%;border-radius:50%;border:1px solid var(--c);opacity:0;transition:border-color .8s}
-.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.ring circle{fill:none;stroke-width:2.2}
-#track{stroke:var(--line)}
-#prog{stroke:var(--c);stroke-linecap:round;transition:stroke .8s}
-#dot{fill:var(--c);transition:fill .8s}
-.orb{position:absolute;width:84%;aspect-ratio:1;border-radius:50%;transform:scale(.38);will-change:transform;
-  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95) 0%,var(--c) 34%,color-mix(in srgb,var(--c) 35%,#04141b) 100%);
-  box-shadow:0 0 80px color-mix(in srgb,var(--c) 45%,transparent),inset 0 -20px 40px rgba(0,0,0,.18);transition:background .8s,box-shadow .8s}
-.read{position:relative;text-align:center;color:#06202a;pointer-events:none}
-#phase{display:block;font-size:clamp(18px,5vw,26px);font-weight:600}
-#count{display:block;font-size:clamp(44px,13vw,80px);font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
-.idle .read{color:var(--ink)}
-.idle .orb{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35) 0%,color-mix(in srgb,var(--in) 50%,#04141b) 60%,#062530 100%);box-shadow:0 0 40px rgba(111,227,211,.15)}
-
-.steps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.steps span{padding:6px 14px;border-radius:99px;border:1px solid var(--line);color:var(--soft);font-size:14px;transition:.4s}
-.steps span.on{background:var(--c);border-color:transparent;color:#06202a;font-weight:600}
-.stats{color:var(--soft);font-size:15px;text-align:center}
-.stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-
-.panel{width:100%;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(0,0,0,.25);border:1px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:14px}
-.presets{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-2px}
-.presets::-webkit-scrollbar{display:none}
-.presets button{flex:none;height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
-.presets button.on{background:var(--ink);color:#06202a;border-color:var(--ink)}
-.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.fields label{display:grid;gap:4px;font-size:13px;color:var(--soft);text-align:center}
-.fields label i{display:block;width:8px;height:8px;border-radius:50%;margin:0 auto 2px}
-.fields input{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:inherit;font-size:20px;text-align:center;-moz-appearance:textfield}
-.fields input::-webkit-inner-spin-button{display:none}
-.row{display:flex;gap:10px}
-.go{flex:1;height:56px;border:0;border-radius:18px;background:var(--in);color:#06202a;font:inherit;font-size:18px;font-weight:600;cursor:pointer;transition:transform .15s}
-.go:active{transform:scale(.98)}
-.go.pause{background:var(--ink)}
-.reset{width:56px;height:56px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
-.reset svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-:focus-visible{outline:3px solid var(--hold);outline-offset:2px}
-footer{text-align:center;color:var(--soft);font-size:13px;margin-top:12px;position:relative}
-.sea{position:fixed;left:0;right:0;bottom:0;height:38vh;pointer-events:none;z-index:-1;opacity:.55}
-.sea svg{position:absolute;bottom:0;width:200%;height:100%;animation:drift 26s linear infinite}
-.sea svg+svg{animation-duration:40s;opacity:.6;animation-direction:reverse}
-@keyframes drift{to{transform:translateX(-50%)}}
-.glow{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(40% 30% at 50% 32%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);transition:background 1.2s}
-.idle .glow{opacity:.4}
-#hint{display:block;font-size:clamp(13px,3.4vw,15px);opacity:.75;margin-top:4px;font-weight:400}
-h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft);letter-spacing:0;margin-top:4px}
-.running .panel .fields input,.running .presets button{opacity:.5;pointer-events:none}
-.views{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:560px;width:100%;margin:10px auto 0}
-.views button{height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--soft);font:inherit;font-size:15px;cursor:pointer}
+.views{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:520px;width:100%;margin:12px auto 0;padding:2px;animation:rise .7s .1s both}
+.views::-webkit-scrollbar{display:none}
+.views button:first-child{margin-left:auto}.views button:last-child{margin-right:auto}
+.views button{flex:none;height:38px;padding:0 15px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--soft);font-size:15px;transition:background .4s,color .4s,transform .2s}
+.views button:active{transform:scale(.94)}
 .views button[aria-pressed=true]{background:var(--c);color:#06202a;border-color:transparent;font-weight:600}
-.layer{position:absolute;inset:0;display:none;place-items:center}
-body[data-anim=orb] #v-orb,body[data-anim=lotus] #v-lotus,body[data-anim=water] #v-water,body[data-anim=graph] #v-graph{display:grid}
-body:not([data-anim=orb]) .read{color:var(--ink);text-shadow:0 2px 14px rgba(0,0,0,.65)}
-body[data-anim=graph] .ring,body[data-anim=bounce] .ring{display:none}
-body[data-anim=bounce] #v-bounce{display:block}
-body[data-anim=bounce] .read{justify-self:end;margin-right:4%;text-align:left;width:52%}
-.rail{position:absolute;left:12%;top:8%;bottom:8%;width:30%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);overflow:visible}
-.rail::before{content:"";position:absolute;left:50%;top:10%;bottom:10%;width:2px;margin-left:-1px;background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 12px)}
-.fill{position:absolute;left:0;right:0;bottom:0;border-radius:99px;background:linear-gradient(to top,color-mix(in srgb,var(--c) 30%,transparent),transparent);transition:background .8s}
-.ball{position:absolute;left:8%;right:8%;bottom:3%;aspect-ratio:1;border-radius:50%;transform-origin:50% 100%;
-  background:radial-gradient(circle at 35% 30%,#fff 0%,var(--c) 40%,color-mix(in srgb,var(--c) 40%,#04141b) 100%);box-shadow:0 0 40px color-mix(in srgb,var(--c) 55%,transparent);transition:background .8s,box-shadow .8s}
-.shadow{position:absolute;left:18%;right:18%;bottom:-2%;height:5%;border-radius:50%;background:rgba(0,0,0,.45)}
-.arw{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:var(--soft)}
-.arw.up{top:-9%}.arw.dn{bottom:-9%}
-body[data-anim=graph] .read{align-self:start;margin-top:6%}
-.pt{position:absolute;left:39%;top:12%;width:22%;height:38%;transform-origin:50% 100%;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
-  background:linear-gradient(to top,color-mix(in srgb,var(--c) 55%,#04141b),var(--c) 55%,rgba(255,255,255,.9));opacity:.78;
+
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;max-width:520px;width:100%;margin:0 auto;min-height:0}
+.stage{position:relative;width:min(84vw,40dvh,400px);aspect-ratio:1;flex:none;animation:pop .9s .15s both}
+.layer{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.85) rotate(-8deg);transition:opacity .5s,transform .6s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
+.layer.on{opacity:1;transform:none}
+
+/* orb */
+.ripple{position:absolute;inset:8%;border-radius:50%;border:2px solid var(--c);opacity:0}
+.orb{position:absolute;width:84%;aspect-ratio:1;border-radius:50%;will-change:transform;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),var(--c) 34%,color-mix(in srgb,var(--c) 35%,#04141b) 100%);
+  box-shadow:0 0 80px color-mix(in srgb,var(--c) 45%,transparent),inset 0 -20px 40px rgba(0,0,0,.18);transition:background .8s,box-shadow .8s}
+/* lotus */
+.pt{position:absolute;left:39%;top:12%;width:22%;height:38%;transform-origin:50% 100%;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;opacity:.8;
+  background:linear-gradient(to top,color-mix(in srgb,var(--c) 55%,#04141b),var(--c) 55%,rgba(255,255,255,.9));
   transform:rotate(calc(var(--k)*45deg*(.15 + var(--o,0)*.85))) scale(calc(.5 + var(--o,0)*.5));transition:background .8s}
-.pt.in{left:41%;top:22%;width:18%;height:28%;opacity:.9;transform:rotate(calc((var(--k)*45deg + 22.5deg)*(.1 + var(--o,0)*.9))) scale(calc(.55 + var(--o,0)*.45))}
-.core{position:absolute;width:16%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,var(--hold) 60%,#b8862a);box-shadow:0 0 30px color-mix(in srgb,var(--c) 60%,transparent)}
-.tank{position:relative;width:80%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid color-mix(in srgb,var(--c) 50%,transparent);background:rgba(0,0,0,.22);box-shadow:inset 0 0 40px rgba(0,0,0,.35),0 0 50px color-mix(in srgb,var(--c) 25%,transparent);transition:border-color .8s}
+.pt.in{left:41%;top:22%;width:18%;height:28%;opacity:.92;transform:rotate(calc((var(--k)*45deg + 22.5deg)*(.1 + var(--o,0)*.9))) scale(calc(.55 + var(--o,0)*.45))}
+.core{position:absolute;width:16%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#ffcf70 60%,#b8862a);box-shadow:0 0 30px color-mix(in srgb,var(--c) 60%,transparent)}
+/* water */
+.tank{position:relative;width:82%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid color-mix(in srgb,var(--c) 50%,transparent);background:rgba(0,0,0,.22);box-shadow:inset 0 0 40px rgba(0,0,0,.35),0 0 50px color-mix(in srgb,var(--c) 25%,transparent);transition:border-color .8s}
 .lvl{position:absolute;left:0;right:0;bottom:0;height:calc(6% + var(--o,0)*82%);background:linear-gradient(color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 35%,#04141b));transition:background .8s}
 .lvl svg{position:absolute;bottom:calc(100% - 1px);left:0;width:200%;height:16px;animation:drift 3.5s linear infinite}
 .lvl svg path{fill:color-mix(in srgb,var(--c) 85%,#fff);transition:fill .8s}
 .lvl svg+svg{opacity:.45;animation-duration:5.5s;animation-direction:reverse;bottom:calc(100% + 2px)}
-#v-graph svg{width:100%;height:100%;overflow:visible}
-#v-graph .seg{fill:none;stroke-width:2.4;stroke-linecap:round;opacity:.3;transition:opacity .4s}
-#v-graph .seg.on{opacity:1}
-#v-graph .area{opacity:.12;transition:fill .8s}
-#gdot{fill:var(--c);filter:drop-shadow(0 0 4px var(--c))}
+.bub{position:absolute;bottom:0;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55);animation:bub 3s linear infinite}
+/* graph */
+.layer svg.g{width:100%;height:100%;overflow:visible}
+.seg{fill:none;stroke-width:2.4;stroke-linecap:round;opacity:.3;transition:opacity .4s}
+.seg.on{opacity:1}
+.area{opacity:.12;transition:fill .8s}
+#gdot{fill:var(--c);transition:fill .6s}
 #gline{stroke:var(--c);stroke-width:.5;stroke-dasharray:1.5 1.5;opacity:.6}
-#gl text{font:4px Outfit,sans-serif;fill:var(--soft);text-anchor:middle}
-@media(max-height:700px){.stage{width:min(76vw,44dvh)}.panel{padding:12px;gap:10px}}
-@media(prefers-reduced-motion:reduce){.ripple{display:none}.sea svg{animation:none}}
+#gl text{font:4.2px Outfit,sans-serif;fill:var(--soft);text-anchor:middle}
+/* bounce */
+.rail{position:absolute;left:35%;top:6%;bottom:6%;width:30%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line)}
+.rail::before{content:"";position:absolute;left:50%;top:10%;bottom:10%;width:2px;margin-left:-1px;background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 12px)}
+.fill{position:absolute;left:0;right:0;bottom:0;border-radius:99px;background:linear-gradient(to top,color-mix(in srgb,var(--c) 35%,transparent),transparent);transition:background .8s}
+.ball{position:absolute;left:8%;right:8%;bottom:3%;aspect-ratio:1;border-radius:50%;transform-origin:50% 100%;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--c) 40%,color-mix(in srgb,var(--c) 40%,#04141b) 100%);box-shadow:0 0 40px color-mix(in srgb,var(--c) 55%,transparent);transition:background .8s,box-shadow .8s}
+.shadow{position:absolute;left:18%;right:18%;bottom:-2%;height:5%;border-radius:50%;background:rgba(0,0,0,.45)}
+
+/* readout */
+.read{text-align:center;line-height:1.1;animation:rise .7s .25s both}
+#phase{display:block;font-size:clamp(22px,6vw,28px);font-weight:600;color:var(--c);transition:color .6s}
+#count{display:block;font-size:clamp(52px,15vw,76px);font-weight:300;font-variant-numeric:tabular-nums;margin:2px 0}
+#hint{display:block;color:var(--soft);font-size:15px;min-height:1.2em}
+
+/* cycle bar */
+.bar{display:flex;gap:5px;width:min(100%,400px);animation:rise .7s .3s both}
+.bar div{flex-grow:var(--d);flex-basis:0;text-align:center;font-size:13px;color:var(--soft);transition:color .4s}
+.bar i{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:5px}
+.bar b{display:block;height:100%;width:0;background:var(--pc);border-radius:9px}
+.bar div.on{color:var(--ink);font-weight:600}
+
+/* controls */
+.ctl{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:6px;animation:rise .7s .35s both}
+.big{position:relative;width:80px;height:80px;border-radius:50%;border:0;background:var(--c);color:#06202a;display:grid;place-items:center;transition:background .6s,transform .15s;box-shadow:0 10px 30px color-mix(in srgb,var(--c) 40%,transparent)}
+.big:active{transform:scale(.93)}
+.big svg{width:30px;height:30px;fill:currentColor;stroke:none}
+.idle .big::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--c);animation:ping 2s ease-out infinite}
+.sm{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);display:grid;place-items:center;transition:opacity .3s,transform .3s}
+.idle .sm.reset{opacity:0;transform:scale(.6);pointer-events:none}
+.stats{color:var(--soft);font-size:14px;text-align:center;min-height:1.4em}
+.stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* settings sheet */
+.sheet{position:fixed;inset:0;z-index:10;visibility:hidden;transition:visibility 0s .4s}
+.sheet.open{visibility:visible;transition:none}
+.scrim{position:absolute;inset:0;background:rgba(2,10,14,.6);opacity:0;transition:opacity .35s}
+.sheet.open .scrim{opacity:1}
+.card{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;background:#0d3341;border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;
+  padding:12px 20px max(20px,env(safe-area-inset-bottom));display:grid;gap:16px;transform:translateY(105%);transition:transform .4s cubic-bezier(.2,.9,.3,1)}
+.sheet.open .card{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto}
+.card h2{margin:0;font-size:20px;font-weight:600}
+.card h3{margin:0 0 8px;font-size:14px;font-weight:400;color:var(--soft)}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.presets button{height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:15px}
+.presets button.on{background:var(--ink);color:#06202a;border-color:var(--ink)}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fields label{display:grid;gap:4px;font-size:13px;color:var(--soft);text-align:center}
+.fields input{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:inherit;font-size:20px;text-align:center;-moz-appearance:textfield}
+.fields input::-webkit-inner-spin-button{display:none}
+.sw{display:flex;align-items:center;justify-content:space-between;width:100%;height:48px;border:0;background:none;padding:0;font-size:16px}
+.sw span{width:48px;height:28px;border-radius:99px;background:rgba(255,255,255,.15);position:relative;transition:background .3s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .3s}
+.sw[aria-checked=true] span{background:#6fe3d3}
+.sw[aria-checked=true] span::after{transform:translateX(20px)}
+.done{height:52px;border-radius:16px;border:0;background:var(--ink);color:#06202a;font-size:17px;font-weight:600}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+@keyframes ping{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
+@keyframes drift{to{transform:translateX(-50%)}}
+@keyframes bub{from{transform:translateY(0);opacity:0}15%{opacity:1}to{transform:translateY(-320px);opacity:0}}
+@media(max-height:640px){.stage{width:min(70vw,34dvh)}#count{font-size:44px}.big{width:64px;height:64px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.layer{transition:opacity .3s}}
 </style>
 </head>
-<body class="idle" data-anim="orb">
+<body class="idle">
+<canvas id="sky" aria-hidden="true"></canvas>
 <div class="glow"></div>
-<div class="sea" aria-hidden="true">
-  <svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path fill="#0e4a5a" d="M0 120C120 90 240 90 360 120S600 150 720 120 960 90 1080 120 1320 150 1440 120V200H0z"/><path fill="#0e4a5a" transform="translate(1440 0)" d="M0 120C120 90 240 90 360 120S600 150 720 120 960 90 1080 120 1320 150 1440 120V200H0z"/></svg>
-  <svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path fill="#13606e" d="M0 150C160 125 320 125 480 150S800 175 960 150 1280 125 1440 150V200H0z"/><path fill="#13606e" transform="translate(1440 0)" d="M0 150C160 125 320 125 480 150S800 175 960 150 1280 125 1440 150V200H0z"/></svg>
-</div>
+
 <header>
-  <h1>Breathing timer<small>Shaant saans, ek circle ke saath</small></h1>
-  <div class="icons">
-    <button class="ib" id="snd" aria-pressed="true" aria-label="Sound" title="Sound">
-      <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-    </button>
-    <button class="ib" id="vib" aria-pressed="true" aria-label="Vibration" title="Vibration">
-      <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9v6M21 9v6"/></svg>
-    </button>
-  </div>
+  <h1>Breathing timer</h1>
+  <button class="ib" id="gear" aria-label="Settings" title="Settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
 </header>
+
 <div class="views" id="views" role="group" aria-label="Animation style">
-  <button type="button" data-a="orb" aria-pressed="true">Orb</button>
-  <button type="button" data-a="lotus" aria-pressed="false">Lotus</button>
-  <button type="button" data-a="water" aria-pressed="false">Water</button>
-  <button type="button" data-a="graph" aria-pressed="false">Graph</button>
-  <button type="button" data-a="bounce" aria-pressed="false">Bounce</button>
+  <button type="button" data-a="orb">Orb</button>
+  <button type="button" data-a="lotus">Lotus</button>
+  <button type="button" data-a="water">Water</button>
+  <button type="button" data-a="bounce">Bounce</button>
+  <button type="button" data-a="graph">Graph</button>
 </div>
 
 <main>
-  <div class="stage" id="stage">
+  <div class="stage" id="stage" aria-hidden="true">
     <div class="layer" id="v-orb"><div class="ripple" id="r1"></div><div class="ripple" id="r2"></div><div class="orb" id="orb"></div></div>
     <div class="layer" id="v-lotus"><div id="petals" style="position:absolute;inset:0"></div><div class="core"></div></div>
-    <div class="layer" id="v-water"><div class="tank"><div class="lvl">
+    <div class="layer" id="v-water"><div class="tank" id="tank"><div class="lvl">
       <svg viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M0 8Q25 0 50 8T100 8 150 8 200 8V16H0z"/></svg>
       <svg viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M0 8Q25 16 50 8T100 8 150 8 200 8V16H0z"/></svg>
     </div></div></div>
-    <div class="layer" id="v-bounce"><div class="rail" id="rail"><div class="fill" id="bfill"></div><div class="shadow" id="bsh"></div><div class="ball" id="ball"></div><span class="arw up">Upar</span><span class="arw dn">Neeche</span></div></div>
-    <div class="layer" id="v-graph"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="gsegs"></g><g id="gl"></g><line id="gline" x1="0" y1="30" x2="0" y2="86"/><circle id="gdot" r="2.6" cx="6" cy="80"/></svg></div>
-    <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
-      <circle id="track" cx="50" cy="50" r="48"/>
-      <circle id="prog" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
-      <circle id="dot" cx="98" cy="50" r="2.4"/>
-    </svg>
-    <div class="read" aria-live="polite"><span id="phase">Ready</span><span id="count">10</span><span id="hint">Start dabao</span></div>
+    <div class="layer" id="v-bounce"><div class="rail" id="rail"><div class="fill" id="bfill"></div><div class="shadow" id="bsh"></div><div class="ball" id="ball"></div></div></div>
+    <div class="layer" id="v-graph"><svg class="g" viewBox="0 0 100 100"><g id="gsegs"></g><g id="gl"></g><line id="gline" x1="6" y1="30" x2="6" y2="86"/><circle id="gdot" r="2.6" cx="6" cy="80"/></svg></div>
   </div>
 
-  <div class="steps" id="steps"></div>
-  <div class="stats">Cycles <b id="cyc">0</b> · Time <b id="tm">0:00</b></div>
+  <div class="read" aria-live="polite"><span id="phase">Ready</span><span id="count">10</span><span id="hint">Start dabao</span></div>
+  <div class="bar" id="bar"></div>
 
-  <form class="panel" id="form">
-    <div class="presets" id="presets"></div>
-    <div class="fields">
-      <label for="f0"><i style="background:var(--in)"></i>Inhale<input id="f0" type="number" inputmode="numeric" min="1" max="120" value="10"></label>
-      <label for="f1"><i style="background:var(--hold)"></i>Hold<input id="f1" type="number" inputmode="numeric" min="0" max="120" value="10"></label>
-      <label for="f2"><i style="background:var(--out)"></i>Exhale<input id="f2" type="number" inputmode="numeric" min="1" max="120" value="10"></label>
-      <label for="f3"><i style="background:var(--rest)"></i>Rest<input id="f3" type="number" inputmode="numeric" min="0" max="120" value="0"></label>
-    </div>
-    <div class="row">
-      <button type="submit" class="go" id="go">Start</button>
-      <button type="button" class="reset" id="reset" aria-label="Reset" title="Reset">
-        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-      </button>
-    </div>
-  </form>
+  <div class="ctl">
+    <button class="sm reset" id="reset" aria-label="Reset" title="Reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <button class="big" id="go" aria-label="Start"><svg viewBox="0 0 24 24" id="goi"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+    <button class="sm" id="gear2" aria-label="Seconds badlo" title="Seconds badlo"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></button>
+  </div>
+  <div class="stats" id="stats"></div>
 </main>
-<footer>Seconds har step ke liye. Hold/Rest 0 = skip.</footer>
+
+<div class="sheet" id="sheet">
+  <div class="scrim" id="scrim"></div>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+    <div class="grab"></div>
+    <h2 id="sh-t">Settings</h2>
+    <div><h3>Jaldi chuno</h3><div class="presets" id="presets"></div></div>
+    <div><h3>Ya apne seconds daalo (Hold/Rest 0 = skip)</h3>
+      <div class="fields">
+        <label for="f0">Inhale<input id="f0" type="number" inputmode="numeric" min="1" max="120" value="10"></label>
+        <label for="f1">Hold<input id="f1" type="number" inputmode="numeric" min="0" max="120" value="10"></label>
+        <label for="f2">Exhale<input id="f2" type="number" inputmode="numeric" min="1" max="120" value="10"></label>
+        <label for="f3">Rest<input id="f3" type="number" inputmode="numeric" min="0" max="120" value="0"></label>
+      </div>
+    </div>
+    <div>
+      <button class="sw" id="snd" role="switch" aria-checked="true">Sound<span></span></button>
+      <button class="sw" id="vib" role="switch" aria-checked="true">Vibration<span></span></button>
+    </div>
+    <button class="done" id="done">Done</button>
+  </div>
+</div>
 
 <script>
 {
   const $ = id => document.getElementById(id);
-  const NAMES = ['Inhale','Hold','Exhale','Rest'];
-  const HINTS = ['Naak se saans andar lo','Saans roko','Dheere se saans bahar chhodo','Aaraam karo'];
-  const COLORS = ['var(--in)','var(--hold)','var(--out)','var(--rest)'];
+  const PH = [
+    {n:'Inhale', h:'Naak se saans andar lo', c:'#6fe3d3', tone:528},
+    {n:'Hold',   h:'Saans roko',             c:'#ffcf70', tone:660},
+    {n:'Exhale', h:'Dheere se saans bahar chhodo', c:'#9db6ff', tone:396},
+    {n:'Rest',   h:'Aaraam karo',            c:'#d59cff', tone:440}
+  ];
   const PRESETS = [
     {n:'10 · 10 · 10', v:[10,10,10,0]},
     {n:'4 · 7 · 8', v:[4,7,8,0]},
@@ -203,62 +217,21 @@ body[data-anim=graph] .read{align-self:start;margin-top:6%}
     {n:'Calm 4 · 6', v:[4,0,6,0]},
     {n:'5 · 5 · 5', v:[5,5,5,0]}
   ];
-  const MIN = .38, MAX = 1;
-  let anim = 'orb', G = [];
-  const LO = 80, HI = 36, X0 = 6, X1 = 94;
-  $('petals').innerHTML = [0,1,2,3,4,5,6,7].map(k => `<div class="pt" style="--k:${k-3.5}"></div>`).join('') + [0,1,2,3,4,5,6,7].map(k => `<div class="pt in" style="--k:${k-3.5}"></div>`).join('');
-  function setAnim(a){
-    anim = a; document.body.dataset.anim = a;
-    [...$('views').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.a === a));
-  }
-  $('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ setAnim(b.dataset.a); save(); if (!running && !pausedAt) idle(); } });
-  function buildGraph(){
-    const w = (X1 - X0) / cycleLen; let x = X0, y = LO;
-    G = plan.map(p => {
-      const x2 = x + p.d * w, y2 = p.i === 0 || p.i === 1 ? HI : LO, m = (x + x2) / 2;
-      const d = `M${x} ${y}C${m} ${y} ${m} ${y2} ${x2} ${y2}`;
-      const g = {i:p.i, x, x2, y, y2, d}; x = x2; y = y2; return g;
-    });
-    const area = `M${X0} 86L${X0} ${LO}` + G.map(g => g.d.replace(/^M[^C]+/, '')).join('') + `L${X1} 86Z`;
-    $('gsegs').innerHTML = `<path class="area" d="${area}" fill="var(--c)"/>` + G.map(g => `<path class="seg" data-i="${g.i}" d="${g.d}" stroke="${COLORS[g.i]}"/>`).join('');
-    $('gl').innerHTML = G.map(g => `<text x="${(g.x + g.x2) / 2}" y="94">${NAMES[g.i]}</text>`).join('');
-  }
-  function bounceAt(v, i, t){
-    let sx = 1, sy = 1;
-    if (!reduce){
-      if (i === 1) v += .06 * Math.exp(-4 * t) * Math.sin(12 * t);
-      if (i === 3 || i === 0){
-        v += .14 * Math.exp(-3.5 * t) * Math.abs(Math.sin(9 * t));
-        const q = .22 * Math.exp(-14 * t); sx = 1 + q; sy = 1 - q;
-      }
-    }
-    const rail = $('rail'), ball = $('ball');
-    const travel = rail.clientHeight * .94 - ball.offsetHeight;
-    ball.style.transform = `translateY(${(-v * travel).toFixed(1)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
-    $('bfill').style.height = `${(8 + Math.max(0, Math.min(1, v)) * 88).toFixed(1)}%`;
-    const sh = 1 - Math.min(1, Math.max(0, v)) * .7;
-    $('bsh').style.transform = `scale(${sh.toFixed(3)})`; $('bsh').style.opacity = sh.toFixed(3);
-  }
-  function graphAt(idx, f){
-    const g = G[idx]; if (!g) return;
-    const x = g.x + (g.x2 - g.x) * f, y = g.y + (g.y2 - g.y) * ease(f);
-    $('gdot').setAttribute('cx', x.toFixed(2)); $('gdot').setAttribute('cy', y.toFixed(2));
-    $('gline').setAttribute('x1', x.toFixed(2)); $('gline').setAttribute('x2', x.toFixed(2)); $('gline').setAttribute('y1', (y + 3).toFixed(2));
-  }
+  const ANIMS = ['orb','lotus','water','bounce','graph'];
+  const MIN = .38, LO = 80, HI = 36, X0 = 6, X1 = 94;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let plan = [], cycleLen = 0, running = false, t0 = 0, pausedAt = 0, raf = 0, lastKey = '', lastCount = -1;
-  let sound = true, vibe = true, ctx = null, wake = null;
+  let plan = [], cycleLen = 1, G = [];
+  let mode = 'idle', t0 = 0, pausedMs = 0, lastKey = '', lastLeft = -1;
+  let anim = 'orb', sound = true, vibe = true, ctx = null, wake = null, hex = PH[0].c;
 
-  // settings persistence
-  const load = () => { try { return JSON.parse(localStorage.getItem('breath') || 'null'); } catch { return null; } };
-  const save = () => { try { localStorage.setItem('breath', JSON.stringify({v:vals(), sound, vibe, anim})); } catch {} };
-
+  // ---------- settings ----------
   const vals = () => [0,1,2,3].map(i => {
-    const n = Math.round(+$('f'+i).value);
-    const min = (i === 0 || i === 2) ? 1 : 0;
+    const n = Math.round(+$('f'+i).value), min = i % 2 ? 0 : 1;
     return Number.isFinite(n) ? Math.min(120, Math.max(min, n)) : min;
   });
+  const save = () => { try { localStorage.setItem('breath', JSON.stringify({v:vals(), sound, vibe, anim})); } catch {} };
+  const load = () => { try { return JSON.parse(localStorage.getItem('breath') || 'null'); } catch { return null; } };
 
   function build(){
     const v = vals();
@@ -266,91 +239,135 @@ body[data-anim=graph] .read{align-self:start;margin-top:6%}
     plan = []; let at = 0;
     v.forEach((d,i) => { if (d > 0){ plan.push({i, d, at}); at += d; } });
     cycleLen = at;
-    buildGraph();
-    $('steps').innerHTML = plan.map(p => `<span data-i="${p.i}">${NAMES[p.i]} ${p.d}s</span>`).join('');
-    PRESETS.forEach((p,k) => $('presets').children[k].classList.toggle('on', p.v.join() === v.join()));
+    $('bar').innerHTML = plan.map(p => `<div style="--d:${p.d};--pc:${PH[p.i].c}"><i><b></b></i>${PH[p.i].n} ${p.d}s</div>`).join('');
+    [...$('presets').children].forEach((b,k) => b.classList.toggle('on', PRESETS[k].v.join() === v.join()));
+    const w = (X1 - X0) / cycleLen; let x = X0, y = LO;
+    G = plan.map(p => {
+      const x2 = x + p.d * w, y2 = p.i < 2 ? HI : LO, m = (x + x2) / 2;
+      const g = {i:p.i, x, x2, y, y2, d:`M${x} ${y}C${m} ${y} ${m} ${y2} ${x2} ${y2}`}; x = x2; y = y2; return g;
+    });
+    const area = `M${X0} 86L${X0} ${LO}` + G.map(g => g.d.replace(/^M[^C]+/, '')).join('') + `L${X1} 86Z`;
+    $('gsegs').innerHTML = `<path class="area" d="${area}" fill="var(--c)"/>` + G.map(g => `<path class="seg" data-i="${g.i}" d="${g.d}" stroke="${PH[g.i].c}"/>`).join('');
   }
 
-  $('presets').innerHTML = PRESETS.map((p,k) => `<button type="button" data-k="${k}">${p.n}</button>`).join('');
-  $('presets').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    PRESETS[+b.dataset.k].v.forEach((n,i) => $('f'+i).value = n);
-    build(); idle(); save();
-  });
+  function setAnim(a){
+    anim = a;
+    ANIMS.forEach(k => $('v-'+k).classList.toggle('on', k === a));
+    [...$('views').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.a === a));
+  }
 
+  // ---------- helpers ----------
   const ease = x => .5 - Math.cos(Math.PI * x) / 2;
+  const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+  const bump = (el, k) => el.animate && el.animate(k, {duration:420, easing:'cubic-bezier(.2,.9,.3,1.3)'});
 
-  function beep(i){
+  function cue(i){
     if (sound && ctx){
       const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
-      o.type = 'sine'; o.frequency.value = [528, 660, 396, 440][i];
+      o.type = 'sine'; o.frequency.value = PH[i].tone;
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .9);
       o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 1);
     }
-    if (vibe && navigator.vibrate) navigator.vibrate(i === 1 || i === 3 ? [60,80,60] : 120);
+    if (vibe && navigator.vibrate) navigator.vibrate(i % 2 ? [60,80,60] : 120);
   }
 
-  const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+  function setColor(c){ hex = c; document.documentElement.style.setProperty('--c', c); }
 
-  function draw(elapsed){
-    elapsed = Math.max(0, elapsed);
-    const cyc = Math.floor(elapsed / cycleLen);
-    const inLoop = elapsed - cyc * cycleLen;
-    let p = plan[plan.length - 1];
-    for (const q of plan) if (inLoop < q.at + q.d){ p = q; break; }
-    const f = Math.min(1, (inLoop - p.at) / p.d);
-    let s;
-    if (p.i === 0) s = MIN + (MAX - MIN) * ease(f);
-    else if (p.i === 1) s = MAX;
-    else if (p.i === 2) s = MAX - (MAX - MIN) * ease(f);
-    else s = MIN;
-    if (reduce) s = p.i === 0 || p.i === 1 ? MAX : MIN;
-
-    const key = cyc + ':' + p.i;
-    if (key !== lastKey){
-      lastKey = key;
-      document.documentElement.style.setProperty('--c', COLORS[p.i]);
-      $('phase').textContent = NAMES[p.i]; $('hint').textContent = HINTS[p.i];
-      [...$('steps').children].forEach(el => el.classList.toggle('on', +el.dataset.i === p.i));
-      [...$('gsegs').querySelectorAll('.seg')].forEach(el => el.classList.toggle('on', +el.dataset.i === p.i));
-      $('cyc').textContent = cyc;
-      beep(p.i);
+  // ---------- drawing ----------
+  function bounceAt(v, i, t){
+    let sx = 1, sy = 1;
+    if (!reduce && i >= 0){
+      if (i === 1) v += .06 * Math.exp(-4 * t) * Math.sin(12 * t);
+      if (i === 3 || i === 0){ v += .14 * Math.exp(-3.5 * t) * Math.abs(Math.sin(9 * t)); const q = .22 * Math.exp(-14 * t); sx = 1 + q; sy = 1 - q; }
     }
-    const left = Math.max(1, Math.ceil(p.d - f * p.d));
-    if (left !== lastCount){ lastCount = left; $('count').textContent = left; $('tm').textContent = fmt(elapsed); }
+    const travel = $('rail').clientHeight * .94 - $('ball').offsetHeight;
+    $('ball').style.transform = `translateY(${(-v * travel).toFixed(1)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+    $('bfill').style.height = `${(8 + Math.max(0, Math.min(1, v)) * 88).toFixed(1)}%`;
+    const sh = 1 - Math.min(1, Math.max(0, v)) * .7;
+    $('bsh').style.transform = `scale(${sh.toFixed(3)})`; $('bsh').style.opacity = sh.toFixed(3);
+  }
+  function graphAt(idx, f){
+    const g = G[idx]; if (!g) return;
+    const x = (g.x + (g.x2 - g.x) * f).toFixed(2), y = g.y + (g.y2 - g.y) * ease(f);
+    $('gdot').setAttribute('cx', x); $('gdot').setAttribute('cy', y.toFixed(2));
+    $('gline').setAttribute('x1', x); $('gline').setAttribute('x2', x); $('gline').setAttribute('y1', (y + 3).toFixed(2));
+  }
 
-    $('orb').style.transform = `scale(${s})`;
-    $('stage').style.setProperty('--o', ((s - MIN) / (MAX - MIN)).toFixed(4));
-    graphAt(plan.indexOf(p), f);
-    if (anim === 'bounce') bounceAt((s - MIN) / (MAX - MIN), p.i, inLoop - p.at);
-    $('prog').setAttribute('stroke-dashoffset', (100 - f * 100).toFixed(2));
-    const a = f * Math.PI * 2;
-    $('dot').setAttribute('cx', (50 + 48 * Math.cos(a)).toFixed(2));
-    $('dot').setAttribute('cy', (50 + 48 * Math.sin(a)).toFixed(2));
-    if (!reduce){
-      const r = (elapsed % 3) / 3, r2 = ((elapsed + 1.5) % 3) / 3, on = p.i === 0 || p.i === 2 ? 1 : .35;
-      $('r1').style.transform = `scale(${s + r * .35})`; $('r1').style.opacity = (1 - r) * .35 * on;
-      $('r2').style.transform = `scale(${s + r2 * .35})`; $('r2').style.opacity = (1 - r2) * .35 * on;
+  function render(o, pi, idx, f, tIn, el){
+    $('stage').style.setProperty('--o', o.toFixed(4));
+    if (anim === 'orb'){
+      const s = MIN + (1 - MIN) * o;
+      $('orb').style.transform = `scale(${s})`;
+      const on = mode === 'run' && !reduce ? (pi === 0 || pi === 2 ? 1 : .35) : 0;
+      [[$('r1'), 0], [$('r2'), 1.5]].forEach(([r, d]) => { const k = ((el + d) % 3) / 3; r.style.transform = `scale(${s + k * .35})`; r.style.opacity = (1 - k) * .4 * on; });
     }
+    if (anim === 'bounce') bounceAt(o, pi, tIn);
+    if (anim === 'graph') graphAt(idx, f);
+    [...$('bar').children].forEach((d,k) => d.firstChild.firstChild.style.width = (mode === 'idle' ? 0 : k < idx ? 100 : k === idx ? f * 100 : 0) + '%');
   }
 
-  function tick(now){ draw((now - t0) / 1000); raf = requestAnimationFrame(tick); }
-
-  function idle(){
-    document.body.classList.add('idle');
-    document.documentElement.style.removeProperty('--c');
-    $('orb').style.transform = `scale(${MIN})`;
-    $('stage').style.setProperty('--o', 0);
-    graphAt(0, 0);
-    bounceAt(0, 3, 9);
-    $('gsegs').querySelectorAll('.seg').forEach(el => el.classList.remove('on'));
-    $('prog').setAttribute('stroke-dashoffset', 100);
-    $('dot').setAttribute('cx', 98); $('dot').setAttribute('cy', 50);
-    $('r1').style.opacity = $('r2').style.opacity = 0;
-    $('phase').textContent = 'Ready'; $('hint').textContent = 'Start dabao';
-    $('count').textContent = plan[0]?.d ?? '';
-    [...$('steps').children].forEach(el => el.classList.remove('on'));
+  // floating particles: rise on inhale, sink on exhale
+  const sky = $('sky'), cx = sky.getContext('2d');
+  let W = 0, H = 0, dots = [];
+  function size(){
+    const r = Math.min(2, devicePixelRatio || 1);
+    W = sky.width = innerWidth * r; H = sky.height = innerHeight * r;
+    dots = Array.from({length: Math.round(Math.min(60, innerWidth / 9))}, () => ({x:Math.random()*W, y:Math.random()*H, r:(Math.random()*1.8+.6)*r, s:Math.random()*.6+.4, p:Math.random()*6.3}));
   }
+  addEventListener('resize', size); size();
+  function particles(pi, now){
+    if (reduce) return;
+    cx.clearRect(0, 0, W, H);
+    const dir = mode !== 'run' ? -.25 : pi === 0 ? -1.1 : pi === 2 ? .9 : -.12;
+    cx.fillStyle = hex;
+    for (const d of dots){
+      d.y += dir * d.s * (H / 900);
+      d.x += Math.sin(now / 1400 + d.p) * .25 * d.s;
+      if (d.y < -10) d.y = H + 10;
+      if (d.y > H + 10) d.y = -10;
+      cx.globalAlpha = .25 + .35 * (.5 + .5 * Math.sin(now / 700 + d.p));
+      cx.beginPath(); cx.arc(d.x, d.y, d.r, 0, 6.283); cx.fill();
+    }
+    cx.globalAlpha = 1;
+  }
+
+  // ---------- main loop ----------
+  function frame(now){
+    let o, pi = -1, idx = 0, f = 0, tIn = 0, el = 0;
+    if (mode === 'idle'){
+      const ph = (now / 3000) % 2;
+      o = .12 + .16 * ease(ph < 1 ? ph : 2 - ph);
+    } else {
+      el = Math.max(0, mode === 'run' ? (now - t0) / 1000 : pausedMs / 1000);
+      const cyc = Math.floor(el / cycleLen), inLoop = el - cyc * cycleLen;
+      idx = plan.findIndex(q => inLoop < q.at + q.d); if (idx < 0) idx = plan.length - 1;
+      const p = plan[idx]; pi = p.i; tIn = inLoop - p.at; f = Math.min(1, tIn / p.d);
+      o = pi === 0 ? ease(f) : pi === 1 ? 1 : pi === 2 ? 1 - ease(f) : 0;
+      if (reduce) o = pi < 2 ? 1 : 0;
+      const key = cyc + ':' + idx;
+      if (key !== lastKey && mode === 'run'){
+        lastKey = key; setColor(PH[pi].c);
+        $('phase').textContent = PH[pi].n; $('hint').textContent = PH[pi].h;
+        bump($('phase'), [{opacity:0, transform:'translateY(10px)'}, {opacity:1, transform:'none'}]);
+        [...$('bar').children].forEach((d,k) => d.classList.toggle('on', k === idx));
+        $('gsegs').querySelectorAll('.seg').forEach(s => s.classList.toggle('on', +s.dataset.i === pi));
+        cue(pi);
+      }
+      const left = Math.max(1, Math.ceil(p.d - tIn));
+      if (left !== lastLeft && mode === 'run'){
+        lastLeft = left; $('count').textContent = left;
+        bump($('count'), [{transform:'scale(1.25)', opacity:.5}, {transform:'scale(1)', opacity:1}]);
+        $('stats').innerHTML = `Cycles <b>${cyc}</b> · Time <b>${fmt(el)}</b>`;
+      }
+    }
+    render(o, pi, idx, f, tIn, el);
+    particles(pi, now);
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- controls ----------
+  const ICON = {play:'<path d="M8 5.5v13l11-6.5z"/>', pause:'<rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/>'};
+  function setBtn(play){ $('goi').innerHTML = play ? ICON.play : ICON.pause; $('go').setAttribute('aria-label', play ? 'Start' : 'Pause'); }
 
   async function keepAwake(on){
     try {
@@ -362,52 +379,70 @@ body[data-anim=graph] .read{align-self:start;margin-top:6%}
   function start(){
     if (!ctx && sound){ try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} }
     ctx?.resume?.();
-    if (!pausedAt){ build(); lastKey = ''; lastCount = -1; $('cyc').textContent = 0; t0 = performance.now(); }
-    else t0 = performance.now() - pausedAt;
-    pausedAt = 0; running = true;
-    document.body.classList.remove('idle'); document.body.classList.add('running');
-    $('go').textContent = 'Pause'; $('go').classList.add('pause');
-    keepAwake(true);
-    raf = requestAnimationFrame(tick);
+    if (mode === 'idle'){ lastKey = ''; lastLeft = -1; t0 = performance.now(); }
+    else { t0 = performance.now() - pausedMs; lastKey = ''; }
+    mode = 'run'; document.body.classList.remove('idle');
+    setBtn(false); keepAwake(true);
   }
-
   function pause(){
-    running = false; cancelAnimationFrame(raf);
-    pausedAt = Math.max(1e-3, (performance.now() - t0));
-    document.body.classList.remove('running');
-    $('go').textContent = 'Resume'; $('go').classList.remove('pause');
-    keepAwake(false);
+    pausedMs = performance.now() - t0; mode = 'pause';
+    setBtn(true); keepAwake(false);
+    $('hint').textContent = 'Paused';
   }
-
   function reset(){
-    running = false; cancelAnimationFrame(raf); pausedAt = 0;
-    document.body.classList.remove('running');
-    $('go').textContent = 'Start'; $('go').classList.remove('pause');
-    $('cyc').textContent = 0; $('tm').textContent = '0:00';
-    keepAwake(false); build(); idle();
+    mode = 'idle'; pausedMs = 0; document.body.classList.add('idle');
+    setBtn(true); keepAwake(false); setColor(PH[0].c);
+    $('phase').textContent = 'Ready'; $('hint').textContent = 'Start dabao';
+    $('count').textContent = plan[0]?.d ?? '';
+    $('stats').textContent = plan.map(p => p.d).join(' · ') + ' seconds';
+    [...$('bar').children].forEach(d => d.classList.remove('on'));
+    $('gsegs').querySelectorAll('.seg').forEach(s => s.classList.remove('on'));
+    graphAt(0, 0);
   }
 
-  $('form').addEventListener('submit', e => { e.preventDefault(); running ? pause() : start(); });
+  $('go').addEventListener('click', () => mode === 'run' ? pause() : start());
   $('reset').addEventListener('click', reset);
-  for (let i = 0; i < 4; i++){
-    $('f'+i).addEventListener('change', () => { if (!running){ pausedAt = 0; $('go').textContent = 'Start'; build(); idle(); save(); } });
-  }
-  const toggle = (id, set) => $(id).addEventListener('click', () => {
-    const v = $(id).getAttribute('aria-pressed') !== 'true';
-    $(id).setAttribute('aria-pressed', v); set(v); save();
-  });
-  toggle('snd', v => { sound = v; if (v && !ctx){ try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} } });
-  toggle('vib', v => vibe = v);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && running){ wake = null; keepAwake(true); } });
+  $('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ setAnim(b.dataset.a); save(); } });
 
+  // settings sheet
+  const openSheet = () => { $('sheet').classList.add('open'); setTimeout(() => $('done').focus(), 50); };
+  const closeSheet = () => { $('sheet').classList.remove('open'); $('gear').focus(); };
+  $('gear').addEventListener('click', openSheet);
+  $('gear2').addEventListener('click', openSheet);
+  $('scrim').addEventListener('click', closeSheet);
+  $('done').addEventListener('click', closeSheet);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('sheet').classList.contains('open')) closeSheet(); });
+
+  const applySettings = () => { build(); reset(); save(); };
+  $('presets').innerHTML = PRESETS.map((p,k) => `<button type="button" data-k="${k}">${p.n}</button>`).join('');
+  $('presets').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    PRESETS[+b.dataset.k].v.forEach((n,i) => $('f'+i).value = n); applySettings();
+  });
+  for (let i = 0; i < 4; i++) $('f'+i).addEventListener('change', applySettings);
+
+  const sw = (id, set) => $(id).addEventListener('click', () => {
+    const v = $(id).getAttribute('aria-checked') !== 'true';
+    $(id).setAttribute('aria-checked', v); set(v); save();
+  });
+  sw('snd', v => { sound = v; if (v && !ctx){ try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} } });
+  sw('vib', v => vibe = v);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'run'){ wake = null; keepAwake(true); } });
+
+  // petals + bubbles
+  $('petals').innerHTML = [...Array(8)].map((_,k) => `<div class="pt" style="--k:${k-3.5}"></div>`).join('') + [...Array(8)].map((_,k) => `<div class="pt in" style="--k:${k-3.5}"></div>`).join('');
+  $('tank').insertAdjacentHTML('beforeend', [...Array(7)].map((_,k) => `<i class="bub" style="left:${12 + k*12}%;animation-delay:${(k*0.43).toFixed(2)}s;animation-duration:${(2.4 + (k%3)*.7).toFixed(1)}s"></i>`).join(''));
+
+  // boot
   const saved = load();
   if (saved){
     saved.v?.forEach((n,i) => $('f'+i).value = n);
     sound = saved.sound !== false; vibe = saved.vibe !== false;
-    if (['orb','lotus','water','graph','bounce'].includes(saved.anim)) anim = saved.anim;
-    $('snd').setAttribute('aria-pressed', sound); $('vib').setAttribute('aria-pressed', vibe);
+    if (ANIMS.includes(saved.anim)) anim = saved.anim;
   }
-  setAnim(anim); build(); idle();
+  $('snd').setAttribute('aria-checked', sound); $('vib').setAttribute('aria-checked', vibe);
+  setAnim(anim); build(); reset();
+  requestAnimationFrame(frame);
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
