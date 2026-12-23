@@ -93,7 +93,17 @@ h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft);letter-s
 .layer{position:absolute;inset:0;display:none;place-items:center}
 body[data-anim=orb] #v-orb,body[data-anim=lotus] #v-lotus,body[data-anim=water] #v-water,body[data-anim=graph] #v-graph{display:grid}
 body:not([data-anim=orb]) .read{color:var(--ink);text-shadow:0 2px 14px rgba(0,0,0,.65)}
-body[data-anim=graph] .ring{display:none}
+body[data-anim=graph] .ring,body[data-anim=bounce] .ring{display:none}
+body[data-anim=bounce] #v-bounce{display:block}
+body[data-anim=bounce] .read{justify-self:end;margin-right:4%;text-align:left;width:52%}
+.rail{position:absolute;left:12%;top:8%;bottom:8%;width:30%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);overflow:visible}
+.rail::before{content:"";position:absolute;left:50%;top:10%;bottom:10%;width:2px;margin-left:-1px;background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 12px)}
+.fill{position:absolute;left:0;right:0;bottom:0;border-radius:99px;background:linear-gradient(to top,color-mix(in srgb,var(--c) 30%,transparent),transparent);transition:background .8s}
+.ball{position:absolute;left:8%;right:8%;bottom:3%;aspect-ratio:1;border-radius:50%;transform-origin:50% 100%;
+  background:radial-gradient(circle at 35% 30%,#fff 0%,var(--c) 40%,color-mix(in srgb,var(--c) 40%,#04141b) 100%);box-shadow:0 0 40px color-mix(in srgb,var(--c) 55%,transparent);transition:background .8s,box-shadow .8s}
+.shadow{position:absolute;left:18%;right:18%;bottom:-2%;height:5%;border-radius:50%;background:rgba(0,0,0,.45)}
+.arw{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:var(--soft)}
+.arw.up{top:-9%}.arw.dn{bottom:-9%}
 body[data-anim=graph] .read{align-self:start;margin-top:6%}
 .pt{position:absolute;left:39%;top:12%;width:22%;height:38%;transform-origin:50% 100%;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
   background:linear-gradient(to top,color-mix(in srgb,var(--c) 55%,#04141b),var(--c) 55%,rgba(255,255,255,.9));opacity:.78;
@@ -138,6 +148,7 @@ body[data-anim=graph] .read{align-self:start;margin-top:6%}
   <button type="button" data-a="lotus" aria-pressed="false">Lotus</button>
   <button type="button" data-a="water" aria-pressed="false">Water</button>
   <button type="button" data-a="graph" aria-pressed="false">Graph</button>
+  <button type="button" data-a="bounce" aria-pressed="false">Bounce</button>
 </div>
 
 <main>
@@ -148,6 +159,7 @@ body[data-anim=graph] .read{align-self:start;margin-top:6%}
       <svg viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M0 8Q25 0 50 8T100 8 150 8 200 8V16H0z"/></svg>
       <svg viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M0 8Q25 16 50 8T100 8 150 8 200 8V16H0z"/></svg>
     </div></div></div>
+    <div class="layer" id="v-bounce"><div class="rail" id="rail"><div class="fill" id="bfill"></div><div class="shadow" id="bsh"></div><div class="ball" id="ball"></div><span class="arw up">Upar</span><span class="arw dn">Neeche</span></div></div>
     <div class="layer" id="v-graph"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="gsegs"></g><g id="gl"></g><line id="gline" x1="0" y1="30" x2="0" y2="86"/><circle id="gdot" r="2.6" cx="6" cy="80"/></svg></div>
     <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
       <circle id="track" cx="50" cy="50" r="48"/>
@@ -199,7 +211,7 @@ body[data-anim=graph] .read{align-self:start;margin-top:6%}
     anim = a; document.body.dataset.anim = a;
     [...$('views').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.a === a));
   }
-  $('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ setAnim(b.dataset.a); save(); } });
+  $('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ setAnim(b.dataset.a); save(); if (!running && !pausedAt) idle(); } });
   function buildGraph(){
     const w = (X1 - X0) / cycleLen; let x = X0, y = LO;
     G = plan.map(p => {
@@ -210,6 +222,22 @@ body[data-anim=graph] .read{align-self:start;margin-top:6%}
     const area = `M${X0} 86L${X0} ${LO}` + G.map(g => g.d.replace(/^M[^C]+/, '')).join('') + `L${X1} 86Z`;
     $('gsegs').innerHTML = `<path class="area" d="${area}" fill="var(--c)"/>` + G.map(g => `<path class="seg" data-i="${g.i}" d="${g.d}" stroke="${COLORS[g.i]}"/>`).join('');
     $('gl').innerHTML = G.map(g => `<text x="${(g.x + g.x2) / 2}" y="94">${NAMES[g.i]}</text>`).join('');
+  }
+  function bounceAt(v, i, t){
+    let sx = 1, sy = 1;
+    if (!reduce){
+      if (i === 1) v += .06 * Math.exp(-4 * t) * Math.sin(12 * t);
+      if (i === 3 || i === 0){
+        v += .14 * Math.exp(-3.5 * t) * Math.abs(Math.sin(9 * t));
+        const q = .22 * Math.exp(-14 * t); sx = 1 + q; sy = 1 - q;
+      }
+    }
+    const rail = $('rail'), ball = $('ball');
+    const travel = rail.clientHeight * .94 - ball.offsetHeight;
+    ball.style.transform = `translateY(${(-v * travel).toFixed(1)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+    $('bfill').style.height = `${(8 + Math.max(0, Math.min(1, v)) * 88).toFixed(1)}%`;
+    const sh = 1 - Math.min(1, Math.max(0, v)) * .7;
+    $('bsh').style.transform = `scale(${sh.toFixed(3)})`; $('bsh').style.opacity = sh.toFixed(3);
   }
   function graphAt(idx, f){
     const g = G[idx]; if (!g) return;
@@ -294,6 +322,7 @@ body[data-anim=graph] .read{align-self:start;margin-top:6%}
     $('orb').style.transform = `scale(${s})`;
     $('stage').style.setProperty('--o', ((s - MIN) / (MAX - MIN)).toFixed(4));
     graphAt(plan.indexOf(p), f);
+    if (anim === 'bounce') bounceAt((s - MIN) / (MAX - MIN), p.i, inLoop - p.at);
     $('prog').setAttribute('stroke-dashoffset', (100 - f * 100).toFixed(2));
     const a = f * Math.PI * 2;
     $('dot').setAttribute('cx', (50 + 48 * Math.cos(a)).toFixed(2));
@@ -313,6 +342,7 @@ body[data-anim=graph] .read{align-self:start;margin-top:6%}
     $('orb').style.transform = `scale(${MIN})`;
     $('stage').style.setProperty('--o', 0);
     graphAt(0, 0);
+    bounceAt(0, 3, 9);
     $('gsegs').querySelectorAll('.seg').forEach(el => el.classList.remove('on'));
     $('prog').setAttribute('stroke-dashoffset', 100);
     $('dot').setAttribute('cx', 98); $('dot').setAttribute('cy', 50);
@@ -374,7 +404,7 @@ body[data-anim=graph] .read{align-self:start;margin-top:6%}
   if (saved){
     saved.v?.forEach((n,i) => $('f'+i).value = n);
     sound = saved.sound !== false; vibe = saved.vibe !== false;
-    if (['orb','lotus','water','graph'].includes(saved.anim)) anim = saved.anim;
+    if (['orb','lotus','water','graph','bounce'].includes(saved.anim)) anim = saved.anim;
     $('snd').setAttribute('aria-pressed', sound); $('vib').setAttribute('aria-pressed', vibe);
   }
   setAnim(anim); build(); idle();
