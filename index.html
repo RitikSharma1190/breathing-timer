@@ -10,7 +10,10 @@
 <meta name="description" content="Breathing exercise timer: inhale, hold and exhale with calm animations.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<meta name="apple-mobile-web-app-title" content="Breathe">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap">
@@ -30,7 +33,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 header{display:flex;align-items:center;justify-content:space-between;max-width:520px;width:100%;margin:0 auto;animation:rise .7s both}
 h1{font-size:22px;font-weight:600;margin:0}
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);display:grid;place-items:center;padding:0;transition:transform .3s}
-.ib:hover{transform:rotate(30deg)}
+#gear:hover{transform:rotate(30deg)}
+.hd{display:flex;gap:8px;align-items:center}
+.inst{height:40px;padding:0 14px;border-radius:99px;border:0;background:var(--c);color:#06202a;font-weight:600;font-size:15px;display:none;align-items:center;gap:6px;animation:rise .5s both;transition:background .6s}
+.inst.show{display:flex}
+.inst svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ios{display:flex;gap:12px;align-items:flex-start;color:var(--soft);font-size:15px;line-height:1.5}
+.ios b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,150%);background:#0d3341;border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;z-index:20;transition:transform .4s cubic-bezier(.2,.9,.3,1);max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0)}
+.toast button{border:0;background:var(--ink);color:#06202a;border-radius:10px;height:40px;padding:0 14px;font-weight:600}
 .ib svg,.sm svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 .views{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:520px;width:100%;margin:12px auto 0;padding:2px;animation:rise .7s .1s both}
@@ -143,9 +155,12 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 
 <header>
   <h1>Breathing timer</h1>
+  <div class="hd">
+  <button class="inst" id="inst" aria-label="Install app"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Install</button>
   <button class="ib" id="gear" aria-label="Settings" title="Settings">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
+  </div>
 </header>
 
 <div class="views" id="views" role="group" aria-label="Animation style">
@@ -200,6 +215,17 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <button class="done" id="done">Done</button>
   </div>
 </div>
+
+<div class="sheet" id="isheet">
+  <div class="scrim" id="iscrim"></div>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="is-t">
+    <div class="grab"></div>
+    <h2 id="is-t">iPhone par install karo</h2>
+    <div class="ios"><div>1. Safari mein neeche <b>Share</b> button dabao (dabba jisme upar ka teer hai).<br>2. Scroll karke <b>Add to Home Screen</b> chuno.<br>3. <b>Add</b> dabao. App ka icon home screen par aa jayega aur bina internet ke bhi chalega.</div></div>
+    <button class="done" id="idone">Samajh gaya</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"><span id="tmsg">App offline ke liye tayyar hai</span><button id="tbtn" hidden>Update</button></div>
 
 <script>
 {
@@ -444,7 +470,42 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
   setAnim(anim); build(); reset();
   requestAnimationFrame(frame);
 
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  // ---------- progressive web app ----------
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferred = null;
+  const toast = (msg, btn) => {
+    $('tmsg').textContent = msg; $('tbtn').hidden = !btn; $('toast').classList.add('show');
+    if (!btn) setTimeout(() => $('toast').classList.remove('show'), 3500);
+  };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('inst').classList.add('show'); });
+  addEventListener('appinstalled', () => { deferred = null; $('inst').classList.remove('show'); toast('App install ho gaya'); });
+  if (isIOS && !standalone) $('inst').classList.add('show');
+  $('inst').addEventListener('click', async () => {
+    if (deferred){ deferred.prompt(); const r = await deferred.userChoice; if (r.outcome === 'accepted') $('inst').classList.remove('show'); deferred = null; }
+    else $('isheet').classList.add('open');
+  });
+  $('iscrim').addEventListener('click', () => $('isheet').classList.remove('open'));
+  $('idone').addEventListener('click', () => $('isheet').classList.remove('open'));
+
+  // home-screen shortcuts: ?preset=1
+  const pq = new URLSearchParams(location.search).get('preset');
+  if (pq !== null && PRESETS[+pq]){ PRESETS[+pq].v.forEach((n,i) => $('f'+i).value = n); applySettings(); }
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing; if (!w) return;
+        w.addEventListener('statechange', () => {
+          if (w.state !== 'activated') return;
+          if (navigator.serviceWorker.controller && hadController) toast('Naya version aa gaya', true);
+          else toast('App offline ke liye tayyar hai');
+        });
+      });
+    }).catch(() => {});
+    const hadController = !!navigator.serviceWorker.controller;
+    $('tbtn').addEventListener('click', () => location.reload());
+  }
 }
 </script>
 </body>
